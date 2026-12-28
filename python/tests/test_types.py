@@ -1,5 +1,5 @@
 from xcpcio import constants
-from xcpcio.types import BalloonColor, ContestOptions, Image, SubmissionReaction
+from xcpcio.types import BalloonColor, ContestOptions, Image, Problem, SubmissionReaction
 
 
 class TestImage:
@@ -59,6 +59,22 @@ class TestBalloonColor:
         assert reconstructed_color == color
 
 
+class TestProblem:
+    """Test cases for Problem Pydantic model"""
+
+    def test_problem_test_data_count(self):
+        problem = Problem(id="0", label="A", test_data_count=10)
+
+        assert problem.test_data_count == 10
+        assert problem.model_dump(exclude_none=True)["test_data_count"] == 10
+
+    def test_problem_without_test_data_count(self):
+        problem = Problem(id="0", label="A")
+
+        assert problem.test_data_count is None
+        assert "test_data_count" not in problem.model_dump(exclude_none=True)
+
+
 class TestContestOptions:
     """Test cases for ContestOptions Pydantic model"""
 
@@ -69,6 +85,8 @@ class TestContestOptions:
         assert options.submission_timestamp_unit is None
         assert options.has_reaction_videos is None
         assert options.reaction_video_url_template is None
+        assert options.reaction_video_width is None
+        assert options.reaction_video_height is None
 
     def test_contest_options_with_values(self):
         """Test ContestOptions with provided values"""
@@ -77,12 +95,19 @@ class TestContestOptions:
             submission_timestamp_unit=constants.TIME_UNIT_MILLISECOND,
             has_reaction_videos=True,
             reaction_video_url_template="https://videos.com/{team_id}/{problem_id}",
+            reaction_video_width=1080,
+            reaction_video_height=1920,
+            organization_logo_template=Image(url="https://images.com/orgs/{organization_id}.png"),
         )
 
         assert options.calculation_of_penalty == constants.CALCULATION_OF_PENALTY_IN_SECONDS
         assert options.submission_timestamp_unit == constants.TIME_UNIT_MILLISECOND
         assert options.has_reaction_videos is True
         assert options.reaction_video_url_template == "https://videos.com/{team_id}/{problem_id}"
+        assert options.reaction_video_width == 1080
+        assert options.reaction_video_height == 1920
+        assert options.organization_logo_template is not None
+        assert options.organization_logo_template.url == "https://images.com/orgs/{organization_id}.png"
 
     def test_contest_options_serialization(self):
         """Test ContestOptions serialization"""

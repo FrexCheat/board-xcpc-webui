@@ -17,9 +17,52 @@ const lang = computed(() => locale.value as unknown as Lang);
 const contest = computed(() => props.data.contest);
 const contestName = computed(() => contest.value.name.getOrDefault(lang.value));
 const now = useNow();
+const isDesktopLayout = useMediaQuery("(min-width: 1024px)");
 
 const el = ref(null);
 const isVisible = useElementVisibility(el);
+const titleEl = ref<HTMLDivElement | null>(null);
+const titleFontSize = ref<number | undefined>();
+
+const TITLE_MIN_FONT_SIZE = 10;
+
+function titleOverflows(title: HTMLElement, isDesktop: boolean): boolean {
+  // Desktop shows the title on one line and shrinks the font to fit horizontally;
+  // mobile wraps it to two lines and shrinks the font to fit vertically.
+  return isDesktop
+    ? title.scrollWidth > title.clientWidth + 1
+    : title.scrollHeight > title.clientHeight + 1;
+}
+
+function fitTitle() {
+  const title = titleEl.value;
+  if (!title) {
+    titleFontSize.value = undefined;
+    return;
+  }
+
+  title.style.fontSize = "";
+  const baseFontSize = Number.parseFloat(getComputedStyle(title).fontSize);
+  const isDesktop = isDesktopLayout.value;
+  let fontSize = baseFontSize;
+
+  while (fontSize > TITLE_MIN_FONT_SIZE && titleOverflows(title, isDesktop)) {
+    fontSize -= 1;
+    title.style.fontSize = `${fontSize}px`;
+  }
+
+  titleFontSize.value = fontSize < baseFontSize ? fontSize : undefined;
+}
+
+const fitTitleDebounced = useDebounceFn(fitTitle, 100);
+
+watch([isVisible, contestName, isDesktopLayout], () => {
+  void nextTick(fitTitle);
+}, { flush: "post" });
+
+useResizeObserver(titleEl, () => {
+  fitTitleDebounced();
+});
 
 const logo = computed(() => {
   if (!contest.value.logo) {
@@ -32,45 +75,55 @@ const logo = computed(() => {
 
 <template>
   <div ref="el">
-    <div h-32>
+    <div class="h-32 max-lg:h-auto max-lg:min-h-32">
       <div
         v-if="isVisible"
       >
-        <div
-          w-240
-          flex flex-col justify-center
-          font-serif pb-2
-          border="b-2 gray-200 dark:gray-700"
+        <RouterLink
+          :to="props.data.boardLink"
+          class="flex w-full flex-col justify-center border-b-2 border-gray-200 pb-2 font-serif text-inherit dark:border-gray-700"
         >
           <div
-            w-full flex
+            class="flex w-full max-lg:items-center"
           >
             <div
               v-if="logo !== undefined"
-              class="logo"
+              class="logo shrink-0"
             >
               <img
                 class="h-10"
                 :src="getImageSource(logo, DATA_HOST)"
                 alt="logo"
+                loading="lazy"
+                decoding="async"
               >
             </div>
 
             <div
-              class="title"
-              w-inherit
+              class="title min-w-0 flex-1"
             >
-              <div
-                overflow-hidden
-                text-2xl truncate
-              >
-                {{ contestName }}
-              </div>
+              <Tooltip>
+                <div
+                  ref="titleEl"
+                  class="text-2xl max-lg:line-clamp-2 max-lg:break-words max-lg:text-lg max-lg:leading-normal lg:truncate"
+                  :style="{ fontSize: titleFontSize ? `${titleFontSize}px` : undefined }"
+                >
+                  {{ contestName }}
+                </div>
+
+                <template #popper>
+                  <div
+                    text-lg
+                  >
+                    {{ contestName }}
+                  </div>
+                </template>
+              </Tooltip>
             </div>
           </div>
 
-          <div flex items-end>
-            <div float-left font-mono text-base>
+          <div v-if="isDesktopLayout" class="flex items-end">
+            <div class="float-left font-mono text-base">
               {{ t("index.start") }}:
               {{ contest.startTime.format("YYYY-MM-DD HH:mm:ss") }}<sup class="pl-0.5">{{ contest.startTime.format("z") }}</sup>
               <br>
@@ -78,7 +131,7 @@ const logo = computed(() => {
               {{ contest.getContestDuration() }}
             </div>
 
-            <div flex-1>
+            <div class="flex-1">
               <div flex items-center justify-center>
                 <div
                   font-bold font-mono
@@ -97,18 +150,48 @@ const logo = computed(() => {
                 </div>
               </div>
             </div>
-            <div float-right>
-              <RouterLink
+            <div class="float-right">
+              <span
                 class="go MuiIconButton-root"
-                :to="props.data.boardLink"
+                aria-hidden="true"
               >
                 <span class="MuiIconButton-label">
                   <RightArrowIcon />
                 </span>
-              </RouterLink>
+              </span>
             </div>
           </div>
-        </div>
+
+          <div v-else class="w-full">
+            <div class="font-mono text-sm">
+              <div>
+                {{ t("index.start") }}:
+                {{ contest.startTime.format("YYYY-MM-DD HH:mm:ss") }}<sup class="pl-0.5">{{ contest.startTime.format("z") }}</sup>
+              </div>
+
+              <div class="flex items-end justify-between gap-3">
+                <div>
+                  {{ t("index.duration") }}:
+                  {{ contest.getContestDuration() }}
+                </div>
+
+                <div class="shrink-0 font-bold">
+                  <ContestStateBadge
+                    :state="contest.getContestState(now)"
+                    :pending-time="contest.getContestPendingTime(now)"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-1 w-full font-bold font-mono">
+              <Progress
+                :width="contest.getContestProgressRatio(now)"
+                :state="contest.getContestState(now)"
+              />
+            </div>
+          </div>
+        </RouterLink>
       </div>
     </div>
   </div>
@@ -121,6 +204,12 @@ const logo = computed(() => {
   font-size: 16px;
   padding-top: 12px;
   padding-right: 8px;
+}
+
+@media (max-width: 1023.98px) {
+  .logo {
+    padding-top: 0;
+  }
 }
 
 .title {
@@ -168,7 +257,7 @@ const logo = computed(() => {
 
 .MuiIconButton-label {
   -webkit-font-smoothing: antialiased;
-  font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+  font-family: inherit;
   font-weight: 400;
   line-height: 1.43;
   letter-spacing: 0.01071em;

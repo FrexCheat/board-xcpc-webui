@@ -2,15 +2,24 @@
 import type { Rank, Team } from "@xcpcio/core";
 import type { Lang } from "@xcpcio/types";
 
-import { Chart } from "highcharts-vue";
+import AsyncLoading from "@board/components/common/AsyncLoading.vue";
 
 const props = defineProps<{
   isHidden: boolean;
 
   rank: Rank;
   team: Team;
+  nested?: boolean;
 }>();
 const emit = defineEmits(["update:isHidden"]);
+
+const TeamPlaceChart = defineAsyncComponent({
+  loader: () => import("@board/components/board/TeamPlaceChart.vue"),
+  loadingComponent: AsyncLoading,
+  delay: 150,
+  timeout: 15000,
+});
+
 const TYPE_OVERVIEW = "overview";
 const TYPE_SUBMISSIONS = "submissions";
 const TYPE_STATISTICS = "statistics";
@@ -70,9 +79,9 @@ const headerTitle = computed(() => team.value.name.getOrDefault(lang.value));
               space-x-4
             >
               <Badge
-                v-if="team.badge"
                 :image="team.badge"
-                width-class="h-16 w-16"
+                square
+                class="h-16 w-16"
               />
 
               <Tooltip
@@ -123,6 +132,7 @@ const headerTitle = computed(() => team.value.name.getOrDefault(lang.value));
         <TeamOverview
           :rank="rank"
           :team="team"
+          :enable-org-modal="!nested"
         />
       </div>
 
@@ -144,8 +154,14 @@ const headerTitle = computed(() => team.value.name.getOrDefault(lang.value));
         v-if="currentType === TYPE_STATISTICS"
         w-full
       >
-        <Chart
-          :options="getTeamPlaceChart(rank, team)"
+        <TeamProblemStats
+          :team="team"
+          class="mb-4"
+        />
+
+        <TeamPlaceChart
+          :rank="rank"
+          :team="team"
         />
       </div>
 

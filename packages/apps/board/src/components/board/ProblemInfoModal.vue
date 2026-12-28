@@ -2,6 +2,8 @@
 import type { Problem, Rank } from "@xcpcio/core";
 import type { Lang } from "@xcpcio/types";
 
+import AsyncLoading from "@board/components/common/AsyncLoading.vue";
+
 const props = defineProps<{
   isHidden: boolean;
 
@@ -11,7 +13,14 @@ const props = defineProps<{
 
 const emit = defineEmits(["update:isHidden"]);
 
-const { locale } = useI18n();
+const ProblemStatistics = defineAsyncComponent({
+  loader: () => import("@board/components/board/ProblemStatistics.vue"),
+  loadingComponent: AsyncLoading,
+  delay: 150,
+  timeout: 15000,
+});
+
+const { t, locale } = useI18n();
 const lang = computed(() => locale.value as unknown as Lang);
 
 const isHidden = computed({
@@ -40,6 +49,24 @@ const submissions = computed(() => {
   return rank.value.getSubmissions().filter(s => s.problemId === problem.value.id);
 });
 
+const subtitleItems = computed(() => {
+  const items: string[] = [];
+
+  if (problem.value.testDataCount !== undefined) {
+    items.push(t("problem.test_cases", { count: problem.value.testDataCount }));
+  }
+
+  if (problem.value.timeLimit) {
+    items.push(t("problem.time_limit", { time: problem.value.timeLimit }));
+  }
+
+  if (problem.value.memoryLimit) {
+    items.push(t("problem.memory_limit", { memory: problem.value.memoryLimit }));
+  }
+
+  return items;
+});
+
 const TYPE_SUBMISSIONS = "submissions";
 const TYPE_STATISTICS = "statistics";
 const types = [TYPE_SUBMISSIONS, TYPE_STATISTICS];
@@ -64,8 +91,8 @@ const types = [TYPE_SUBMISSIONS, TYPE_STATISTICS];
             space-y-3 md:space-y-0
           >
             <div
-              flex flex-row
-              space-x-3
+              flex flex-col
+              space-y-1
             >
               <h3
                 text-gray-900 dark:text-white
@@ -74,6 +101,13 @@ const types = [TYPE_SUBMISSIONS, TYPE_STATISTICS];
               >
                 {{ headerTitle }}
               </h3>
+
+              <div
+                v-if="subtitleItems.length > 0"
+                class="text-sm text-gray-500 dark:text-gray-400"
+              >
+                {{ subtitleItems.join(" · ") }}
+              </div>
             </div>
 
             <ModalMenu
@@ -113,7 +147,12 @@ const types = [TYPE_SUBMISSIONS, TYPE_STATISTICS];
       <div
         v-if="currentType === TYPE_STATISTICS"
         w-full
-      />
+      >
+        <ProblemStatistics
+          :rank="rank"
+          :problem="problem"
+        />
+      </div>
     </div>
   </Modal>
 </template>

@@ -18,6 +18,7 @@ const rankOptions = computed({
     return props!.rankOptions;
   },
   set(value) {
+    // eslint-disable-next-line vue/custom-event-name-casing
     emit("update:rank-options", value);
   },
 });
@@ -49,7 +50,6 @@ const scroll = ref<HTMLElement>(null as unknown as HTMLElement);
 const mask = ref<HTMLElement>(null as unknown as HTMLElement);
 const bar = ref<HTMLElement>(null as unknown as HTMLElement);
 const tooltip = ref<HTMLElement>(null as unknown as HTMLElement);
-const tooltipInner = ref<HTMLElement>(null as unknown as HTMLElement);
 
 function startDrag(event: MouseEvent) {
   isDragging.value = true;
@@ -202,7 +202,6 @@ onUnmounted(() => {});
           }"
         >
           <div
-            ref="tooltipInner"
             class="tooltip-inner"
           >
             {{ elapsedTime() }}

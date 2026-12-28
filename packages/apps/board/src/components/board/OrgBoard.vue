@@ -5,6 +5,7 @@ import type { Lang } from "@xcpcio/types";
 const props = defineProps<{
   rank: Rank;
   organizationId: string;
+  readonly?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -29,9 +30,9 @@ const maxTeamLength = computed(() => {
 </script>
 
 <template>
-  <div flex justify-center>
+  <div w-full>
     <table
-      class="standings"
+      class="standings w-max"
       font-mono dark:text-gray-200
     >
       <thead
@@ -81,7 +82,7 @@ const maxTeamLength = computed(() => {
               </div>
 
               <template #popper>
-                <div>
+                <div class="text-center">
                   number of submits on the
                   <br>
                   all solved problems / number
@@ -101,7 +102,7 @@ const maxTeamLength = computed(() => {
               </div>
 
               <template #popper>
-                <div>
+                <div class="text-center">
                   "average hardness".
                   <br>
                   Problem, solved by N teams out of M,
@@ -123,6 +124,8 @@ const maxTeamLength = computed(() => {
             :rank="rank"
             :team="team"
             :hide-organization="true"
+            :readonly="readonly"
+            nested
           />
         </template>
       </tbody>
@@ -132,4 +135,11 @@ const maxTeamLength = computed(() => {
 
 <style scoped lang="less">
 @import "./Standings.less";
+
+// Center the table when it fits the modal. Keep it left-aligned when it is
+// wider so the horizontal scroll can reach every column.
+table.standings {
+  margin-left: auto;
+  margin-right: auto;
+}
 </style>

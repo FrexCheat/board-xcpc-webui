@@ -18,13 +18,13 @@ import { defineConfig } from "vite";
 import { createHtmlPlugin } from "vite-plugin-html";
 import VueDevTools from "vite-plugin-vue-devtools";
 import Layouts from "vite-plugin-vue-layouts";
-import WebfontDownload from "vite-plugin-webfont-dl";
 import generateSitemap from "vite-ssg-sitemap";
-import { alias } from "../../../alias";
-import { homepage, version } from "./package.json";
+import { alias } from "../../../alias.ts";
+import packageJson from "./package.json" with { type: "json" };
 import "vitest/config";
 
 const gitRepoInfo = getGitRepoInfo();
+const { homepage, version } = packageJson;
 
 const proxyConfig = {
   target: process.env.PROXY_TARGET || "https://board.xcpcio.com",
@@ -102,20 +102,21 @@ export default defineConfig({
       wrapperClasses: "prose prose-sm m-auto text-left",
       headEnabled: true,
       async markdownItSetup(md) {
-        md.use(LinkAttributes, {
+        // markdown-exit and @types/markdown-it expose incompatible plugin types.
+        md.use(LinkAttributes as any, {
           matcher: (link: string) => /^https?:\/\//.test(link),
           attrs: {
             target: "_blank",
             rel: "noopener",
           },
         });
-        md.use(await Shiki({
+        md.use((await Shiki({
           defaultColor: false,
           themes: {
             light: "vitesse-light",
             dark: "vitesse-dark",
           },
-        }));
+        })) as any);
       },
     }),
 
@@ -124,14 +125,11 @@ export default defineConfig({
       runtimeOnly: true,
       compositionOnly: true,
       fullInstall: true,
-      include: [path.resolve(__dirname, "locales/**")],
+      include: [path.resolve(import.meta.dirname, "locales/**")],
     }),
 
     // https://github.com/webfansplz/vite-plugin-vue-devtools
     VueDevTools(),
-
-    // https://github.com/feat-agency/vite-plugin-webfont-dl
-    WebfontDownload(),
 
     // https://github.com/vbenjs/vite-plugin-html
     createHtmlPlugin({
@@ -139,6 +137,8 @@ export default defineConfig({
         collapseWhitespace: true,
         keepClosingSlash: true,
         removeComments: true,
+        // keep board-server's OG placeholder comments (<!--!xcpcio-og:start/end-->)
+        ignoreCustomComments: [/^!/],
         removeRedundantAttributes: true,
         removeScriptTypeAttributes: true,
         removeStyleLinkTypeAttributes: true,
@@ -159,6 +159,11 @@ export default defineConfig({
   ssgOptions: {
     script: "async",
     formatting: "minify",
+    includedRoutes(paths) {
+      // The catch-all page serves "/" too, but its route path is dynamic so
+      // it is not picked up automatically.
+      return [...new Set([...paths, "/"])].filter(path => !path.includes(":") && !path.includes("*"));
+    },
     beastiesOptions: {
       reduceInlineStyles: false,
     },
@@ -172,11 +177,14 @@ export default defineConfig({
     noExternal: [/vue-i18n/],
   },
 
+  optimizeDeps: {
+    exclude: ["vue-i18n"],
+  },
+
   server: {
     host: true,
     proxy: {
       "/data": proxyConfig,
-      "/rating-data": proxyConfig,
     },
   },
 

@@ -9,6 +9,10 @@ const props = defineProps<{
 
 const { t, locale } = useI18n();
 const lang = computed(() => locale.value as unknown as Lang);
+// Below 1280px the Organization column is merged into the Team cell to keep the
+// standings compact. (`index.html` uses a 1260px mobile layout viewport, so
+// phones fall into this range too.)
+const isCompactLayout = useMediaQuery("(max-width: 1279.98px)");
 
 const rank = computed(() => props.rank);
 const teams = computed(() => props.rank.teams);
@@ -23,10 +27,6 @@ const filterTeams = computed(() => {
     }
 
     if (props.rank.options.filterTeamMap.has(t.id)) {
-      return true;
-    }
-
-    if (props.rank.options.filterTeamIdMap.has(t.id)) {
       return true;
     }
 
@@ -123,11 +123,19 @@ const giantTeams = computed(() => {
   return res;
 });
 
-const maxOrgLength = computed(() => {
+// The org cell reserves `pl-10` (2.5rem) for the logo and `pl-2` (0.5rem) for
+// the org rank. Only the name length was used to size the column, so names were
+// wrapped as soon as a logo was rendered next to them.
+const ORGANIZATION_LOGO_WIDTH_REM = 2.5;
+
+const maxOrgWidth = computed(() => {
   let res = 0;
   rank.value.teams.forEach((t) => {
     if (t.organization) {
-      res = Math.max(res, t.organization.name.getOrDefault(lang.value).length);
+      const nameLength = t.organization.name.getOrDefault(lang.value).length;
+      const logoWidth = t.organization.logo ? ORGANIZATION_LOGO_WIDTH_REM : 0;
+
+      res = Math.max(res, Math.ceil(nameLength * 1.1 + logoWidth));
     }
   });
 
@@ -165,32 +173,32 @@ const maxTeamLength = computed(() => {
         >
           <tr>
             <th
-              class="title"
+              class="title place-column"
               style="width: 3rem;"
             >
               {{ t("standings.place") }}
             </th>
             <th
-              v-if="rank.contest.options.enableOrganization"
+              v-if="rank.contest.options.enableOrganization && !isCompactLayout"
               class="title"
-              :style="{ width: `${Math.min(32, Math.ceil(maxOrgLength * 1.1))}rem` }"
+              :style="{ width: `${Math.min(32, maxOrgWidth)}rem` }"
             >
               {{ t("standings.organization") }}
             </th>
             <th
-              class="title"
+              class="title team-column"
               :style="{ width: `${Math.min(32, Math.ceil(maxTeamLength * 1))}rem` }"
             >
               {{ t("standings.team") }}
             </th>
             <th
-              class="title"
+              class="title solved-column"
               style="width: 3rem;"
             >
               {{ t("standings.solved") }}
             </th>
             <th
-              class="title"
+              class="title penalty-column"
               style="width: 4rem;"
             >
               {{ t("standings.penalty") }}
@@ -205,14 +213,16 @@ const maxTeamLength = computed(() => {
               />
             </template>
 
-            <th class="title" style="width: 2.5rem;">
-              <Tooltip>
+            <th class="title dirt-column" style="width: 2.5rem;">
+              <Tooltip
+                placement="top"
+              >
                 <div>
                   {{ t("standings.dirt") }}
                 </div>
 
                 <template #popper>
-                  <div>
+                  <div class="text-center">
                     number of submits on the
                     <br>
                     all solved problems / number
@@ -223,14 +233,16 @@ const maxTeamLength = computed(() => {
               </Tooltip>
             </th>
 
-            <th class="title" style="width: 2.5rem;">
-              <Tooltip placement="left">
+            <th class="title se-column" style="width: 2.5rem;">
+              <Tooltip
+                placement="top"
+              >
                 <div>
                   {{ t("standings.se") }}
                 </div>
 
                 <template #popper>
-                  <div>
+                  <div class="text-center">
                     "average hardness".
                     <br>
                     Problem, solved by N teams out of M,
@@ -256,6 +268,7 @@ const maxTeamLength = computed(() => {
                 :rank="rank"
                 :team="giantTeam.team"
                 :giants-type="giantTeam.giantsType"
+                :is-compact-layout="isCompactLayout"
               />
             </template>
           </template>
@@ -269,6 +282,7 @@ const maxTeamLength = computed(() => {
               :rank="rank"
               :team="team"
               :is-filter="true"
+              :is-compact-layout="isCompactLayout"
             />
           </template>
 
@@ -280,11 +294,13 @@ const maxTeamLength = computed(() => {
               :ix="ix"
               :rank="rank"
               :team="team"
+              :is-compact-layout="isCompactLayout"
             />
           </template>
 
           <BottomStatistics
             :rank="rank"
+            :is-compact-layout="isCompactLayout"
           />
         </tbody>
       </table>

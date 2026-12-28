@@ -8,6 +8,7 @@ https://ccs-specs.icpc.io/2023-06/contest_api
 
 import asyncio
 import logging
+import ssl
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -38,6 +39,17 @@ class ClicsApiConfig:
     credentials: APICredentials
     timeout: int = 30
     max_concurrent: int = 10
+    ssl_verify: bool = True
+    ssl_ca_cert: Optional[Path] = None
+
+
+@dataclass
+class FetchedFile:
+    """Result of a (conditional) file fetch. `content` is None for HTTP 304 Not Modified."""
+
+    content: Optional[bytes]
+    etag: Optional[str] = None
+    last_modified: Optional[str] = None
 
 
 class ClicsApiClient:
@@ -71,6 +83,24 @@ class ClicsApiClient:
         """Async context manager exit"""
         await self.close_session()
 
+    def _build_connector(self) -> Optional[aiohttp.TCPConnector]:
+        """Build TCP connector with SSL configuration"""
+        if not self._config.ssl_verify:
+            return aiohttp.TCPConnector(ssl=False)
+
+        if self._config.ssl_ca_cert:
+            ssl_ctx = ssl.create_default_context(cafile=str(self._config.ssl_ca_cert))
+            return aiohttp.TCPConnector(ssl=ssl_ctx)
+
+        try:
+            import truststore
+
+            ssl_ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            return aiohttp.TCPConnector(ssl=ssl_ctx)
+        except ImportError:
+            logger.debug("truststore not available, using default SSL context")
+            return None
+
     async def start_session(self):
         """Initialize the HTTP session with authentication"""
         auth = None
@@ -81,7 +111,7 @@ class ClicsApiClient:
         elif self._config.credentials.token:
             headers["Authorization"] = f"Bearer {self._config.credentials.token}"
 
-        self._session = aiohttp.ClientSession(auth=auth, headers=headers)
+        self._session = aiohttp.ClientSession(auth=auth, headers=headers, connector=self._build_connector())
 
     async def close_session(self):
         """Close the HTTP session"""
@@ -189,7 +219,9 @@ class ClicsApiClient:
             logger.debug(f"Fetched {len(content)} bytes from {file_url}")
             return content
 
-    async def fetch_file_content(self, file_url: Optional[str], override_timeout: Optional[int] = None) -> Optional[bytes]:
+    async def fetch_file_content(
+        self, file_url: Optional[str], override_timeout: Optional[int] = None
+    ) -> Optional[bytes]:
         """Fetch file content as bytes from URL"""
         if not file_url:
             return None
@@ -200,6 +232,70 @@ class ClicsApiClient:
         async with self._semaphore:
             try:
                 return await self._fetch_file_content_internal(file_url, override_timeout)
+            except Exception as e:
+                logger.error(f"Failed to fetch file content from {file_url} after retries: {e}")
+                return None
+
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=1, max=10),
+        retry=retry_if_exception_type((asyncio.TimeoutError, aiohttp.ClientError)),
+        before_sleep=before_sleep_log(logger, logging.WARNING),
+        reraise=True,
+    )
+    async def _fetch_file_content_conditional_internal(
+        self,
+        file_url: str,
+        etag: Optional[str] = None,
+        last_modified: Optional[str] = None,
+        override_timeout: Optional[int] = None,
+    ) -> FetchedFile:
+        """Internal conditional fetch method with retry logic"""
+        headers = {}
+        if etag:
+            headers["If-None-Match"] = etag
+        if last_modified:
+            headers["If-Modified-Since"] = last_modified
+
+        logger.info(f"Fetching file content from {file_url}")
+        timeout = aiohttp.ClientTimeout(total=override_timeout or self._config.timeout)
+        async with self._session.get(file_url, timeout=timeout, headers=headers) as response:
+            if response.status == 304:
+                logger.debug(f"File not modified: {file_url}")
+                return FetchedFile(content=None, etag=etag, last_modified=last_modified)
+
+            if response.status != 200:
+                raise aiohttp.ClientResponseError(
+                    request_info=response.request_info, history=response.history, status=response.status
+                )
+
+            content = await response.read()
+            logger.debug(f"Fetched {len(content)} bytes from {file_url}")
+            return FetchedFile(
+                content=content,
+                etag=response.headers.get("ETag"),
+                last_modified=response.headers.get("Last-Modified"),
+            )
+
+    async def fetch_file_content_with_metadata(
+        self,
+        file_url: Optional[str],
+        etag: Optional[str] = None,
+        last_modified: Optional[str] = None,
+        override_timeout: Optional[int] = None,
+    ) -> Optional[FetchedFile]:
+        """Fetch file content with conditional request support. Returns None if the request failed."""
+        if not file_url:
+            return None
+
+        if not file_url.startswith(("http://", "https://")):
+            file_url = self._build_url(file_url)
+
+        async with self._semaphore:
+            try:
+                return await self._fetch_file_content_conditional_internal(
+                    file_url, etag, last_modified, override_timeout
+                )
             except Exception as e:
                 logger.error(f"Failed to fetch file content from {file_url} after retries: {e}")
                 return None

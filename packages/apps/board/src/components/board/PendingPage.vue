@@ -14,7 +14,13 @@ const rank = computed(() => props.rank);
 
 // Tab state - only show seat map tab if config exists
 const hasSeatMap = computed(() => !!rank.value.contest.seatMap);
-const currentTab = ref<"teams" | "seat-map">("teams");
+const currentTab = useQueryForPendingPageTab();
+
+watch(hasSeatMap, (value) => {
+  if (!value && currentTab.value === "seat-map") {
+    currentTab.value = "teams";
+  }
+}, { immediate: true });
 
 const tabOptions = computed<SegmentedControlOption[]>(() => [
   { value: "teams", label: t("pending_page.teams_tab") },
@@ -124,10 +130,11 @@ const filteredTeamIds = computed(() => {
       mb-6
     >
       <!-- Filters on the left -->
-      <div flex="~ wrap gap-3 items-center" flex-1>
+      <div class="pending-filters" flex="~ wrap gap-3 items-center" flex-1 min-w-0 max-lg:basis-full max-lg:flex-nowrap max-lg:gap-2>
         <div
           v-if="groupOptions.length > 0"
-          w-48
+          class="max-lg:flex-[0.87]"
+          w-48 max-lg:min-w-0 max-lg:w-auto
         >
           <TheMultiSelect
             :options="groupOptions"
@@ -139,7 +146,7 @@ const filteredTeamIds = computed(() => {
 
         <div
           v-if="rank.contest.options.enableOrganization && orgOptions.length > 0"
-          w-80
+          w-80 max-lg:min-w-0 max-lg:w-auto max-lg:flex-1
         >
           <TheMultiSelect
             :options="orgOptions"
@@ -151,7 +158,7 @@ const filteredTeamIds = computed(() => {
 
         <div
           v-if="teamsOptions.length > 0"
-          w-80
+          w-80 max-lg:min-w-0 max-lg:w-auto max-lg:flex-1
         >
           <TheMultiSelect
             :options="teamsOptions"
@@ -206,3 +213,12 @@ const filteredTeamIds = computed(() => {
     </template>
   </div>
 </template>
+
+<style scoped>
+/* Mobile filters are narrow; keep the select placeholder on a single line. */
+.pending-filters :deep(.text) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>

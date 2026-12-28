@@ -8,6 +8,7 @@ import { ViteSSG } from "vite-ssg";
 import { routes } from "vue-router/auto-routes";
 // import Previewer from 'virtual:vue-component-preview'
 import App from "./App.vue";
+import { getRuntimeBaseUrl } from "./composables/runtimeConfig";
 
 import "floating-vue/dist/style.css";
 import "vue-search-select/dist/VueSearchSelect.css";
@@ -23,8 +24,8 @@ import "./styles/main.css";
 export const createApp = ViteSSG(
   App,
   {
-    routes: setupLayouts(routes),
-    base: window.BASE_URL ?? import.meta.env.BASE_URL,
+    routes: [...setupLayouts([...routes])],
+    base: getRuntimeBaseUrl() ?? import.meta.env.BASE_URL,
   },
   (ctx) => {
     // install all modules under `modules/`

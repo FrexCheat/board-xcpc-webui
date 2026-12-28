@@ -1,28 +1,63 @@
 <script setup lang="ts">
 import type { Contest, Submissions, Teams } from "@xcpcio/core";
 import type { Contest as IContest, Submissions as ISubmissions, Teams as ITeams, Lang } from "@xcpcio/types";
-import { onKeyUp } from "@vueuse/core";
+import ResolverHelpOverlay from "@board/components/resolver/ResolverHelpOverlay.vue";
+import { useResolverHotkeys } from "@board/composables/resolver/useResolverHotkeys";
+import { useResolverLessMode } from "@board/composables/resolver/useResolverLessMode";
+import { useResolverPlayback } from "@board/composables/resolver/useResolverPlayback";
 import { createContest, createSubmissions, createTeams, ResolverVue } from "@xcpcio/core";
-import { gsap } from "gsap";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 
 const props = defineProps<{
   dataSourceUrl: string;
 }>();
-
-gsap.registerPlugin(ScrollToPlugin);
 
 const title = useTitle(RESOLVER_TITLE_SUFFIX);
 const { t, locale } = useI18n();
 const lang = computed(() => locale.value as unknown as Lang);
 
 const firstLoaded = ref(false);
-const startFirstScroll = ref(false);
-const finishedFirstScroll = ref(false);
 const contest = ref({} as Contest);
 const teams = ref([] as Teams);
 const submissions = ref([] as Submissions);
 const resolver = ref({} as ResolverVue);
+
+const hasOrgLogo = computed(() => resolver.value.teams?.some(team => team.organization?.logo) ?? false);
+
+const playback = useResolverPlayback(resolver);
+const { resolverRef, currentRowRef, displayedRanks } = playback;
+
+const navigation = useResolverLessMode({
+  resolver,
+  loaded: firstLoaded,
+  resolverRef,
+  stopInitialScroll: playback.stopInitialScroll,
+  cancelScroll: playback.cancelScroll,
+  beginJump: playback.beginJump,
+  endJump: playback.endJump,
+  scrollToEdge: playback.scrollToEdge,
+  scrollToRowIndex: playback.scrollToRowIndex,
+});
+
+useResolverHotkeys({
+  loaded: firstLoaded,
+  isLessMode: navigation.isLessMode,
+  isHelpVisible: navigation.isHelpVisible,
+  toggleHelp: navigation.toggleHelp,
+  next: playback.handleNextKey,
+  rewind: playback.handleRewind,
+  resetRowHistory: navigation.resetRowHistory,
+  stepRowForward: navigation.stepRowForward,
+  stepRowBackward: navigation.stepRowBackward,
+  stepHalfPageForward: navigation.stepHalfPageForward,
+  stepHalfPageBackward: navigation.stepHalfPageBackward,
+  stepPageForward: navigation.stepPageForward,
+  stepPageBackward: navigation.stepPageBackward,
+  stepToTop: navigation.stepToTop,
+  stepToBottom: navigation.stepToBottom,
+  cancelScroll: playback.cancelScroll,
+});
+
+const { isLessMode, isHelpVisible } = navigation;
 
 function reBuildResolver() {
   const newResolver = new ResolverVue(contest.value, teams.value, submissions.value);
@@ -46,88 +81,6 @@ watch(data, async () => {
 
   firstLoaded.value = true;
 }, { immediate: true });
-
-onKeyStroke([" "], (e) => {
-  e.preventDefault();
-});
-
-onKeyUp(["n", " "], () => {
-  if (!finishedFirstScroll.value) {
-    startFirstScroll.value = true;
-    return;
-  }
-
-  resolver.value.next();
-}, { dedupe: true });
-
-onKeyUp(["r"], () => {
-  resolver.value.rewind();
-}, { dedupe: true });
-
-onKeyUp(["w"], () => {
-  resolver.value.currentIndex--;
-});
-
-onKeyUp(["s"], () => {
-  resolver.value.currentIndex++;
-});
-
-const resolverRef = ref<HTMLElement | null>(null);
-const currentRowRef = ref<HTMLElement | null>(null);
-
-onMounted(() => {
-  watch(() => startFirstScroll.value, async () => {
-    if (finishedFirstScroll.value) {
-      return;
-    }
-
-    if (!startFirstScroll.value) {
-      return;
-    }
-
-    if (resolverRef.value) {
-      const scrollHeight = resolverRef.value.scrollHeight;
-      const clientHeight = resolverRef.value.clientHeight;
-
-      gsap.to(resolverRef.value, {
-        duration: Math.round(resolver.value.teams.length * 0.2),
-        scrollTop: scrollHeight - clientHeight,
-        ease: "power1.inOut",
-        onComplete: () => {
-          finishedFirstScroll.value = true;
-        },
-      });
-    }
-  }, { immediate: true });
-
-  watch(() => resolver.value.currentIndex, async () => {
-    if (!finishedFirstScroll.value) {
-      return;
-    }
-
-    if (resolverRef.value && currentRowRef.value) {
-      const containerRect = resolverRef.value.getBoundingClientRect();
-      const containerHeight = containerRect.height;
-      const rowRect = currentRowRef.value.getBoundingClientRect();
-      const rowHeight = rowRect.height;
-
-      // 计算选中行应该在的位置（距离底部2行）
-      const targetPosition = containerHeight - 3 * rowHeight;
-
-      // 计算当前选中行相对于容器顶部的位置
-      const currentPosition = rowRect.top - containerRect.top;
-
-      // 计算需要滚动的距离
-      const scrollDistance = (currentPosition - targetPosition);
-
-      gsap.to(resolverRef.value, {
-        duration: 2.5,
-        ease: "power1.out",
-        scrollTop: `+=${scrollDistance}`,
-      });
-    }
-  }, { flush: "post" });
-});
 </script>
 
 <template>
@@ -159,26 +112,78 @@ onMounted(() => {
       <div>
         <div
           class="bg-resolver-bg-1"
-          flex flex-col justify-between
+          flex flex-col
           font-mono
           w-screen h-screen
           overflow-hidden
         >
           <div
+            class="resolver-header shrink-0 border-b border-white/10 bg-resolver-bg-1"
+            flex flex-row items-center gap-x-4
+            text-sm font-bold text-gray-400
+          >
+            <div w-20 text-center>
+              Rank
+            </div>
+
+            <div
+              flex flex-1 flex-row items-center gap-x-4
+              min-w-0
+            >
+              <div
+                v-if="hasOrgLogo"
+                w-20 shrink-0
+              />
+
+              <div
+                flex flex-1 flex-row items-center justify-between gap-x-4
+                min-w-0
+              >
+                <div shrink-0>
+                  Name
+                </div>
+
+                <div
+                  v-if="isLessMode"
+                  class="text-xs font-normal text-gray-500"
+                  truncate
+                >
+                  LESS MODE · e/y · d/u · f/b · g/G · ? help · q exit
+                </div>
+              </div>
+            </div>
+
+            <div
+              w-48
+              flex flex-row
+            >
+              <div class="w-1/3 text-center">
+                Solved
+              </div>
+              <div class="w-2/3 text-center">
+                Penalty
+              </div>
+            </div>
+          </div>
+
+          <div
             ref="resolverRef"
-            h-full
+            class="resolver-scroll"
+            flex-1 min-h-0
             overflow-y-auto
           >
-            <TransitionGroup
-              name="resolver"
-              tag="ul"
-            >
+            <!-- Two rows of empty space so the last rows can scroll up to the
+                 third-from-bottom position. The first row continues the list
+                 stripes; the bottom row uses the dark page background so the
+                 bottom edge never ends on the lighter stripe. -->
+            <ul class="resolver-list pb-24">
               <template
                 v-for="(team, index) in resolver.teams"
                 :key="team.id"
               >
                 <div
                   :ref="(el) => { if (index === resolver.currentIndex) { currentRowRef = el as HTMLElement; } }"
+                  :data-team-id="team.id"
                   :class="[team.id === resolver.currentTeamId ? 'z-999' : 'z-0']"
                   position-relative
                 >
@@ -186,31 +191,44 @@ onMounted(() => {
                     :index="index"
                     :team="team"
                     :resolver="resolver"
+                    :display-rank="displayedRanks?.get(team.id) ?? team.rank"
                   />
                 </div>
               </template>
-            </TransitionGroup>
+            </ul>
+            <div
+              class="h-24 bg-resolver-bg-1"
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>
     </div>
+
+    <ResolverHelpOverlay
+      :visible="isHelpVisible"
+      @close="isHelpVisible = false"
+    />
   </div>
 </template>
 
 <style scoped>
-.resolver-move,
-.resolver-enter-active,
-.resolver-leave-active {
-  transition: all 2s ease;
+/* Row reorders during g/G must not make the browser shift the scroll position. */
+.resolver-scroll {
+  overflow-anchor: none;
 }
 
-.resolver-enter-from,
-.resolver-leave-to {
-  opacity: 0;
-  transform: translateX(30px);
-}
-
-.resolver-leave-active {
-  position: absolute;
+/* Keep the row stripes attached to the list, not the rows: when rows reorder
+   or slide, the background changes continuously with their position instead of
+   flipping instantly with their index. Use the same rem-based row height as
+   `h-24` so the stripes also cover the empty padding rows below the last team. */
+.resolver-list {
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--theme-resolver-bg-0) 0,
+    var(--theme-resolver-bg-0) 6rem,
+    var(--theme-resolver-bg-1) 6rem,
+    var(--theme-resolver-bg-1) 12rem
+  );
 }
 </style>

@@ -8,6 +8,8 @@ const props = defineProps<{
   screenUrl: string | null;
 }>();
 
+const emit = defineEmits<{ (e: "ended", playedSeconds: number): void }>();
+
 const { t } = useI18n();
 const { initHlsPlayer } = useHlsPlayer();
 
@@ -28,6 +30,24 @@ let screenHls: Hls | null = null;
 const webcamError = ref(false);
 const screenError = ref(false);
 
+// Both videos play the same request; only report the first one reaching the end.
+let endedEmitted = false;
+
+// The playback server rebases the media timeline to the requested start, so
+// currentTime at the end is the duration that was actually served.
+function onVideoEnded(event: Event) {
+  if (endedEmitted) {
+    return;
+  }
+
+  endedEmitted = true;
+  const video = event.currentTarget;
+  const playedSeconds = video instanceof HTMLVideoElement && Number.isFinite(video.currentTime)
+    ? video.currentTime
+    : 0;
+  emit("ended", playedSeconds);
+}
+
 // Layout mode types and state
 type LayoutMode = "side-by-side" | "pip";
 type PipPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
@@ -36,16 +56,18 @@ type PipMain = "webcam" | "screen";
 const layoutMode = ref<LayoutMode>("side-by-side");
 const pipPosition = ref<PipPosition>("top-right");
 const pipMain = ref<PipMain>("screen");
+const pipVideoPaused = ref(false);
 
 const pipPositionOptions: PipPosition[] = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
 // PiP position class mapping
+// Leave room at the bottom for the main video's native control bar.
 const pipPositionClass = computed(() => {
   const positionMap: Record<PipPosition, string> = {
     "top-left": "top-3 left-3",
     "top-right": "top-3 right-3",
-    "bottom-left": "bottom-3 left-3",
-    "bottom-right": "bottom-3 right-3",
+    "bottom-left": "bottom-14 left-3",
+    "bottom-right": "bottom-14 right-3",
   };
   return positionMap[pipPosition.value];
 });
@@ -77,6 +99,8 @@ function destroyPlayers() {
 
 // Initialize players
 function initPlayers() {
+  endedEmitted = false;
+
   if (webcamVideoRef.value && props.webcamUrl) {
     if (isHlsUrl(props.webcamUrl)) {
       webcamHls = initHlsPlayer(
@@ -118,6 +142,28 @@ function initPlayers() {
   }
 }
 
+// The PiP overlay has no native controls; clicking it toggles play/pause.
+function getPipVideo(): HTMLVideoElement | null {
+  return pipMain.value === "screen" ? webcamVideoRef.value : screenVideoRef.value;
+}
+
+function togglePipVideo() {
+  const video = getPipVideo();
+  if (!video) {
+    return;
+  }
+
+  if (video.paused) {
+    video.play().catch(() => {});
+  } else {
+    video.pause();
+  }
+}
+
+function syncPipVideoState() {
+  pipVideoPaused.value = getPipVideo()?.paused ?? false;
+}
+
 // Reset and reinitialize
 function resetPlayers() {
   destroyPlayers();
@@ -125,6 +171,7 @@ function resetPlayers() {
     webcamError.value = false;
     screenError.value = false;
     initPlayers();
+    syncPipVideoState();
   });
 }
 
@@ -277,6 +324,7 @@ defineExpose({ resetPlayers });
             muted
             playsinline
             class="w-full h-full object-contain"
+            @ended="onVideoEnded"
           />
         </div>
         <div
@@ -321,6 +369,7 @@ defineExpose({ resetPlayers });
             muted
             playsinline
             class="w-full h-full object-contain"
+            @ended="onVideoEnded"
           />
         </div>
         <div
@@ -359,6 +408,7 @@ defineExpose({ resetPlayers });
             muted
             playsinline
             class="w-full h-full object-contain"
+            @ended="onVideoEnded"
           />
           <div
             v-else
@@ -379,6 +429,7 @@ defineExpose({ resetPlayers });
             muted
             playsinline
             class="w-full h-full object-contain"
+            @ended="onVideoEnded"
           />
           <div
             v-else
@@ -395,18 +446,21 @@ defineExpose({ resetPlayers });
 
       <!-- PiP Overlay Video -->
       <div
-        class="absolute w-1/4 aspect-video rounded-lg overflow-hidden shadow-lg border-2 border-white dark:border-gray-800" :class="[
+        class="absolute w-1/4 aspect-video rounded-lg overflow-hidden shadow-lg border-2 border-white dark:border-gray-800 cursor-pointer group" :class="[
           pipPositionClass,
         ]"
+        @click="togglePipVideo"
       >
         <template v-if="pipMain === 'screen'">
           <video
             v-if="!webcamError"
             ref="webcamVideoRef"
-            controls
             muted
             playsinline
             class="w-full h-full object-contain bg-black"
+            @play="syncPipVideoState"
+            @pause="syncPipVideoState"
+            @ended="onVideoEnded"
           />
           <div
             v-else
@@ -423,10 +477,12 @@ defineExpose({ resetPlayers });
           <video
             v-if="!screenError"
             ref="screenVideoRef"
-            controls
             muted
             playsinline
             class="w-full h-full object-contain bg-black"
+            @play="syncPipVideoState"
+            @pause="syncPipVideoState"
+            @ended="onVideoEnded"
           />
           <div
             v-else
@@ -439,6 +495,15 @@ defineExpose({ resetPlayers });
             </span>
           </div>
         </template>
+
+        <div
+          class="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+        >
+          <span
+            :class="pipVideoPaused ? 'i-carbon-play' : 'i-carbon-pause'"
+            text-3xl text-white
+          />
+        </div>
       </div>
     </div>
   </div>

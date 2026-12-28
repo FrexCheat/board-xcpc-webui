@@ -92,7 +92,10 @@ Contest {
     "calculationOfPenalty": "in_minutes",
     "disablePendingPage": false,
     "enableOrganization": true,
+    "organizationLogoTemplate": undefined,
+    "reactionVideoHeight": undefined,
     "reactionVideoUrlTemplate": undefined,
+    "reactionVideoWidth": undefined,
     "submissionEnableActionField": false,
     "submissionHasExternalUrlField": false,
     "submissionHasLanguageField": false,
@@ -113,6 +116,7 @@ Contest {
       },
       "id": "0",
       "label": "A",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 29,
         "attemptedNum": 56,
@@ -148,6 +152,8 @@ Contest {
         "se": 0.78,
         "submittedNum": 207,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -156,6 +162,7 @@ Contest {
       },
       "id": "1",
       "label": "B",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 3,
         "attemptedNum": 9,
@@ -191,6 +198,8 @@ Contest {
         "se": 0.98,
         "submittedNum": 15,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -199,6 +208,7 @@ Contest {
       },
       "id": "2",
       "label": "C",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 99,
         "attemptedNum": 184,
@@ -234,6 +244,8 @@ Contest {
         "se": 0.25,
         "submittedNum": 263,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -242,6 +254,7 @@ Contest {
       },
       "id": "3",
       "label": "D",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 1,
         "attemptedNum": 1,
@@ -277,6 +290,8 @@ Contest {
         "se": 0.99,
         "submittedNum": 3,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -285,6 +300,7 @@ Contest {
       },
       "id": "4",
       "label": "E",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 126,
         "attemptedNum": 148,
@@ -320,6 +336,8 @@ Contest {
         "se": 0.05,
         "submittedNum": 207,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -328,6 +346,7 @@ Contest {
       },
       "id": "5",
       "label": "F",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 125,
         "attemptedNum": 255,
@@ -363,6 +382,8 @@ Contest {
         "se": 0.05,
         "submittedNum": 275,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -371,6 +392,7 @@ Contest {
       },
       "id": "6",
       "label": "G",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 0,
         "attemptedNum": 0,
@@ -382,6 +404,8 @@ Contest {
         "se": 1,
         "submittedNum": 2,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -390,6 +414,7 @@ Contest {
       },
       "id": "7",
       "label": "H",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 6,
         "attemptedNum": 12,
@@ -425,6 +450,8 @@ Contest {
         "se": 0.95,
         "submittedNum": 46,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -433,6 +460,7 @@ Contest {
       },
       "id": "8",
       "label": "I",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 2,
         "attemptedNum": 6,
@@ -468,6 +496,8 @@ Contest {
         "se": 0.98,
         "submittedNum": 12,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -476,6 +506,7 @@ Contest {
       },
       "id": "9",
       "label": "J",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 108,
         "attemptedNum": 337,
@@ -511,6 +542,8 @@ Contest {
         "se": 0.18,
         "submittedNum": 441,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -519,6 +552,7 @@ Contest {
       },
       "id": "10",
       "label": "K",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 1,
         "attemptedNum": 4,
@@ -554,6 +588,8 @@ Contest {
         "se": 0.99,
         "submittedNum": 8,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -562,6 +598,7 @@ Contest {
       },
       "id": "11",
       "label": "L",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 48,
         "attemptedNum": 183,
@@ -597,6 +634,8 @@ Contest {
         "se": 0.64,
         "submittedNum": 389,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     Problem {
       "balloonColor": {
@@ -605,6 +644,7 @@ Contest {
       },
       "id": "12",
       "label": "M",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 7,
         "attemptedNum": 8,
@@ -640,6 +680,8 @@ Contest {
         "se": 0.95,
         "submittedNum": 32,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
   ],
   "problemsMap": Map {
@@ -650,6 +692,7 @@ Contest {
       },
       "id": "0",
       "label": "A",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 29,
         "attemptedNum": 56,
@@ -685,6 +728,8 @@ Contest {
         "se": 0.78,
         "submittedNum": 207,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "1" => Problem {
       "balloonColor": {
@@ -693,6 +738,7 @@ Contest {
       },
       "id": "1",
       "label": "B",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 3,
         "attemptedNum": 9,
@@ -728,6 +774,8 @@ Contest {
         "se": 0.98,
         "submittedNum": 15,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "2" => Problem {
       "balloonColor": {
@@ -736,6 +784,7 @@ Contest {
       },
       "id": "2",
       "label": "C",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 99,
         "attemptedNum": 184,
@@ -771,6 +820,8 @@ Contest {
         "se": 0.25,
         "submittedNum": 263,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "3" => Problem {
       "balloonColor": {
@@ -779,6 +830,7 @@ Contest {
       },
       "id": "3",
       "label": "D",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 1,
         "attemptedNum": 1,
@@ -814,6 +866,8 @@ Contest {
         "se": 0.99,
         "submittedNum": 3,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "4" => Problem {
       "balloonColor": {
@@ -822,6 +876,7 @@ Contest {
       },
       "id": "4",
       "label": "E",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 126,
         "attemptedNum": 148,
@@ -857,6 +912,8 @@ Contest {
         "se": 0.05,
         "submittedNum": 207,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "5" => Problem {
       "balloonColor": {
@@ -865,6 +922,7 @@ Contest {
       },
       "id": "5",
       "label": "F",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 125,
         "attemptedNum": 255,
@@ -900,6 +958,8 @@ Contest {
         "se": 0.05,
         "submittedNum": 275,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "6" => Problem {
       "balloonColor": {
@@ -908,6 +968,7 @@ Contest {
       },
       "id": "6",
       "label": "G",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 0,
         "attemptedNum": 0,
@@ -919,6 +980,8 @@ Contest {
         "se": 1,
         "submittedNum": 2,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "7" => Problem {
       "balloonColor": {
@@ -927,6 +990,7 @@ Contest {
       },
       "id": "7",
       "label": "H",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 6,
         "attemptedNum": 12,
@@ -962,6 +1026,8 @@ Contest {
         "se": 0.95,
         "submittedNum": 46,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "8" => Problem {
       "balloonColor": {
@@ -970,6 +1036,7 @@ Contest {
       },
       "id": "8",
       "label": "I",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 2,
         "attemptedNum": 6,
@@ -1005,6 +1072,8 @@ Contest {
         "se": 0.98,
         "submittedNum": 12,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "9" => Problem {
       "balloonColor": {
@@ -1013,6 +1082,7 @@ Contest {
       },
       "id": "9",
       "label": "J",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 108,
         "attemptedNum": 337,
@@ -1048,6 +1118,8 @@ Contest {
         "se": 0.18,
         "submittedNum": 441,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "10" => Problem {
       "balloonColor": {
@@ -1056,6 +1128,7 @@ Contest {
       },
       "id": "10",
       "label": "K",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 1,
         "attemptedNum": 4,
@@ -1091,6 +1164,8 @@ Contest {
         "se": 0.99,
         "submittedNum": 8,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "11" => Problem {
       "balloonColor": {
@@ -1099,6 +1174,7 @@ Contest {
       },
       "id": "11",
       "label": "L",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 48,
         "attemptedNum": 183,
@@ -1134,6 +1210,8 @@ Contest {
         "se": 0.64,
         "submittedNum": 389,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "12" => Problem {
       "balloonColor": {
@@ -1142,6 +1220,7 @@ Contest {
       },
       "id": "12",
       "label": "M",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 7,
         "attemptedNum": 8,
@@ -1177,6 +1256,8 @@ Contest {
         "se": 0.95,
         "submittedNum": 32,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
   },
   "socialMedia": undefined,
@@ -1217,8 +1298,6 @@ RankOptions {
   "enableFilterTeamsByGroup": false,
   "filterOrganizationMap": Map {},
   "filterOrganizations": [],
-  "filterTeamIdMap": Map {},
-  "filterTeamIds": [],
   "filterTeamMap": Map {},
   "filterTeams": [],
   "group": "all",
@@ -1245,6 +1324,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "0",
       "label": "A",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 29,
         "attemptedNum": 56,
@@ -1280,6 +1360,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.78,
         "submittedNum": 207,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 960,
     "submissions": [
@@ -1313,6 +1395,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "1",
       "label": "B",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 3,
         "attemptedNum": 9,
@@ -1348,6 +1431,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.98,
         "submittedNum": 15,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 10920,
     "submissions": [
@@ -1403,6 +1488,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "2",
       "label": "C",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 99,
         "attemptedNum": 184,
@@ -1438,6 +1524,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.25,
         "submittedNum": 263,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 4800,
     "submissions": [
@@ -1471,6 +1559,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "3",
       "label": "D",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 1,
         "attemptedNum": 1,
@@ -1506,6 +1595,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.99,
         "submittedNum": 3,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -1527,6 +1618,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "4",
       "label": "E",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 126,
         "attemptedNum": 148,
@@ -1562,6 +1654,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.05,
         "submittedNum": 207,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 300,
     "submissions": [
@@ -1595,6 +1689,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "5",
       "label": "F",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 125,
         "attemptedNum": 255,
@@ -1630,6 +1725,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.05,
         "submittedNum": 275,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 1200,
     "submissions": [
@@ -1663,6 +1760,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "6",
       "label": "G",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 0,
         "attemptedNum": 0,
@@ -1674,6 +1772,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 1,
         "submittedNum": 2,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -1695,6 +1795,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "7",
       "label": "H",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 6,
         "attemptedNum": 12,
@@ -1730,6 +1831,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.95,
         "submittedNum": 46,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 7680,
     "submissions": [
@@ -1774,6 +1877,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "8",
       "label": "I",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 2,
         "attemptedNum": 6,
@@ -1809,6 +1913,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.98,
         "submittedNum": 12,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 17460,
     "submissions": [
@@ -1853,6 +1959,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "9",
       "label": "J",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 108,
         "attemptedNum": 337,
@@ -1888,6 +1995,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.18,
         "submittedNum": 441,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 2760,
     "submissions": [
@@ -1932,6 +2041,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "10",
       "label": "K",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 1,
         "attemptedNum": 4,
@@ -1967,6 +2077,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.99,
         "submittedNum": 8,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 14280,
     "submissions": [
@@ -2033,6 +2145,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "11",
       "label": "L",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 48,
         "attemptedNum": 183,
@@ -2068,6 +2181,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.64,
         "submittedNum": 389,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 5760,
     "submissions": [
@@ -2145,6 +2260,7 @@ exports[`contest > 2023_ccpc_final 16`] = `
       },
       "id": "12",
       "label": "M",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 7,
         "attemptedNum": 8,
@@ -2180,6 +2296,8 @@ exports[`contest > 2023_ccpc_final 16`] = `
         "se": 0.95,
         "submittedNum": 32,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 9300,
     "submissions": [
@@ -2212,14 +2330,10 @@ exports[`contest > 2023_ccpc_final 17`] = `
   ],
   [
     5,
-    3,
-  ],
-  [
-    6,
     2,
   ],
   [
-    17,
+    16,
     1,
   ],
   [
@@ -2227,11 +2341,11 @@ exports[`contest > 2023_ccpc_final 17`] = `
     1,
   ],
   [
-    47,
+    46,
     1,
   ],
   [
-    62,
+    61,
     3,
   ],
   [
@@ -2239,11 +2353,11 @@ exports[`contest > 2023_ccpc_final 17`] = `
     2,
   ],
   [
-    97,
+    96,
     2,
   ],
   [
-    129,
+    128,
     2,
   ],
   [
@@ -2251,19 +2365,19 @@ exports[`contest > 2023_ccpc_final 17`] = `
     1,
   ],
   [
-    183,
+    182,
     1,
   ],
   [
-    205,
+    204,
     2,
   ],
   [
-    239,
+    238,
     1,
   ],
   [
-    292,
+    291,
     1,
   ],
   [
@@ -2291,6 +2405,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "0",
       "label": "A",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 29,
         "attemptedNum": 56,
@@ -2326,6 +2441,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.78,
         "submittedNum": 207,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -2347,6 +2464,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "1",
       "label": "B",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 3,
         "attemptedNum": 9,
@@ -2382,6 +2500,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.98,
         "submittedNum": 15,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -2403,6 +2523,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "2",
       "label": "C",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 99,
         "attemptedNum": 184,
@@ -2438,6 +2559,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.25,
         "submittedNum": 263,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -2459,6 +2582,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "3",
       "label": "D",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 1,
         "attemptedNum": 1,
@@ -2494,6 +2618,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.99,
         "submittedNum": 3,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -2515,6 +2641,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "4",
       "label": "E",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 126,
         "attemptedNum": 148,
@@ -2550,6 +2677,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.05,
         "submittedNum": 207,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [
@@ -2781,6 +2910,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "5",
       "label": "F",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 125,
         "attemptedNum": 255,
@@ -2816,6 +2946,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.05,
         "submittedNum": 275,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -2837,6 +2969,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "6",
       "label": "G",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 0,
         "attemptedNum": 0,
@@ -2848,6 +2981,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 1,
         "submittedNum": 2,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -2869,6 +3004,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "7",
       "label": "H",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 6,
         "attemptedNum": 12,
@@ -2904,6 +3040,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.95,
         "submittedNum": 46,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -2925,6 +3063,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "8",
       "label": "I",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 2,
         "attemptedNum": 6,
@@ -2960,6 +3099,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.98,
         "submittedNum": 12,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -2981,6 +3122,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "9",
       "label": "J",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 108,
         "attemptedNum": 337,
@@ -3016,6 +3158,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.18,
         "submittedNum": 441,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -3037,6 +3181,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "10",
       "label": "K",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 1,
         "attemptedNum": 4,
@@ -3072,6 +3217,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.99,
         "submittedNum": 8,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -3093,6 +3240,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "11",
       "label": "L",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 48,
         "attemptedNum": 183,
@@ -3128,6 +3276,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.64,
         "submittedNum": 389,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -3149,6 +3299,7 @@ exports[`contest > 2023_ccpc_final 28`] = `
       },
       "id": "12",
       "label": "M",
+      "memoryLimit": undefined,
       "statistics": ProblemStatistics {
         "acceptedNum": 7,
         "attemptedNum": 8,
@@ -3184,6 +3335,8 @@ exports[`contest > 2023_ccpc_final 28`] = `
         "se": 0.95,
         "submittedNum": 32,
       },
+      "testDataCount": undefined,
+      "timeLimit": undefined,
     },
     "solvedTimestamp": 0,
     "submissions": [],
@@ -3204,102 +3357,94 @@ exports[`contest > 2023_ccpc_final 29`] = `
   ],
   [
     5,
-    3,
+    6,
   ],
   [
     6,
-    7,
+    9,
   ],
   [
     7,
-    10,
+    13,
   ],
   [
     8,
-    14,
+    19,
   ],
   [
     9,
-    19,
+    24,
   ],
   [
     10,
-    25,
+    36,
   ],
   [
     11,
-    37,
+    47,
   ],
   [
     12,
-    48,
-  ],
-  [
-    13,
     60,
   ],
   [
-    14,
-    69,
+    13,
+    68,
   ],
   [
-    15,
+    14,
     76,
   ],
   [
-    16,
+    15,
     85,
   ],
   [
-    17,
+    16,
     90,
   ],
   [
-    18,
-    95,
+    17,
+    94,
   ],
   [
-    19,
+    18,
     96,
   ],
   [
-    20,
+    19,
     100,
   ],
   [
-    21,
-    105,
+    20,
+    104,
   ],
   [
-    22,
+    21,
     108,
   ],
   [
-    23,
-    112,
+    22,
+    111,
   ],
   [
-    24,
+    23,
     113,
   ],
   [
-    25,
+    24,
     116,
   ],
   [
-    26,
+    25,
     118,
   ],
   [
-    30,
+    29,
     119,
   ],
   [
     31,
-    120,
-  ],
-  [
-    32,
     121,
   ],
   [
@@ -3307,15 +3452,15 @@ exports[`contest > 2023_ccpc_final 29`] = `
     122,
   ],
   [
-    45,
+    44,
     123,
   ],
   [
-    58,
+    57,
     124,
   ],
   [
-    66,
+    65,
     125,
   ],
   [
@@ -3323,7 +3468,7 @@ exports[`contest > 2023_ccpc_final 29`] = `
     126,
   ],
   [
-    87,
+    86,
     127,
   ],
   [
@@ -3331,7 +3476,7 @@ exports[`contest > 2023_ccpc_final 29`] = `
     128,
   ],
   [
-    295,
+    294,
     129,
   ],
   [

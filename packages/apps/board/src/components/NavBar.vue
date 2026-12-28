@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { availableLocales, loadLanguageAsync } from "@board/modules/i18n";
+import { useIsContestIndexPage } from "@board/composables/indexPage";
 
 const props = defineProps<{
   width?: string;
 }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const { y: scroll } = useWindowScroll();
-const route = useRoute();
+const isIndexPage = useIsContestIndexPage();
 
 function toTop() {
   window.scrollTo({
@@ -15,21 +15,6 @@ function toTop() {
     behavior: "smooth",
   });
 }
-
-async function toggleLocales() {
-  const locales = availableLocales;
-  const newLocale = locales[(locales.indexOf(locale.value) + 1) % locales.length];
-  await loadLanguageAsync(newLocale);
-  locale.value = newLocale;
-}
-
-const homeLink = computed(() => {
-  if (route.fullPath.startsWith("/rating")) {
-    return "/rating";
-  }
-
-  return "/";
-});
 </script>
 
 <template>
@@ -60,7 +45,7 @@ const homeLink = computed(() => {
 
     <nav
       class="nav"
-      :class="[props?.width ? '' : 'fixed']"
+      :class="[props?.width ? '' : 'fixed', isIndexPage ? 'is-index-nav' : '']"
       text-xl
     >
       <div class="spacer" />
@@ -71,19 +56,13 @@ const homeLink = computed(() => {
         <RouterLink
           icon-btn
           :title="t('button.home')"
-          :to="homeLink"
+          to="/"
           focusable="false"
         >
           <div i-ion-balloon-sharp />
         </RouterLink>
 
-        <a
-          icon-btn
-          :title="t('button.toggle_langs')"
-          @click="toggleLocales()"
-        >
-          <div i-carbon-language />
-        </a>
+        <LocaleSwitcher />
 
         <a
           icon-btn
@@ -99,6 +78,8 @@ const homeLink = computed(() => {
           :href="GITHUB_URL"
           target="_blank"
           title="GitHub"
+          data-umami-event="github-click"
+          data-umami-event-location="navbar"
         >
           <div i-carbon-logo-github />
         </a>
@@ -166,5 +147,20 @@ const homeLink = computed(() => {
 
 .nav .right > * {
   margin: auto;
+}
+
+@media (max-width: 1023px) {
+  .nav.is-index-nav {
+    padding: 0.5rem 1rem;
+  }
+
+  .nav :deep(a),
+  .nav :deep(button) {
+    padding: 0.5rem;
+  }
+
+  .nav .right {
+    grid-gap: 0.25rem;
+  }
 }
 </style>

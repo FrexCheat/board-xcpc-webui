@@ -6,6 +6,7 @@ import { MedalType } from "@xcpcio/core";
 const props = defineProps<{
   rank: Rank;
   team: Team;
+  enableOrgModal?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -98,6 +99,7 @@ const tableRows = computed(() => {
     { label: t("team_info.members"), value: team.value.membersToString(lang.value), show: team.value.members.length > 0 },
     { label: t("team_info.coaches"), value: team.value.coachesToString(lang.value), show: team.value.coaches.length > 0 },
     { label: t("team_info.location"), value: team.value.location, show: !!team.value.location },
+    { label: t("team_info.ip"), value: team.value.ip, show: !!team.value.ip },
     { label: t("team_info.award"), value: medal.value?.text, emoji: medal.value?.emoji, show: !!medal.value },
   ];
   return rows.filter(row => row.show);
@@ -105,6 +107,13 @@ const tableRows = computed(() => {
 </script>
 
 <template>
+  <TeamRankTable
+    :rank="rank"
+    :team="team"
+    :enable-org-modal="enableOrgModal"
+    class="mb-6"
+  />
+
   <div
     flex w-full
     :class="hasPhoto ? 'flex-row gap-8' : 'justify-center'"
@@ -146,6 +155,8 @@ const tableRows = computed(() => {
             :width="teamPhoto.width"
             :height="teamPhoto.height"
             alt="team photo"
+            loading="lazy"
+            decoding="async"
             @error="handlePhotoError"
           >
         </a>

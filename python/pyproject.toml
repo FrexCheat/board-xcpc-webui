@@ -2,9 +2,9 @@
 name = "xcpcio"
 description = "xcpcio python lib"
 readme = "README.md"
-authors = [ { name = "Dup4", email = "hi@dup4.com" } ]
+authors = [ { name = "Dup4", email = "dup4@xcpcio.com" } ]
 maintainers = [
-    { name = "Dup4", email = "hi@dup4.com" },
+    { name = "Dup4", email = "dup4@xcpcio.com" },
     { name = "cubercsl", email = "hi@cubercsl.site" },
 ]
 license = "MIT"
@@ -26,6 +26,7 @@ dependencies = [
   "pyyaml>=6.0.0",
   "semver>=3.0.0",
   "tenacity>=8.0.0",
+  "truststore>=0.10",
   "fastapi>=0.117.1",
   "uvicorn>=0.36.0",
   "zstandard>=0.25.0",

@@ -96,7 +96,10 @@ export class ResolverVue extends Resolver {
     }
 
     if (this.currentIndex + 1 !== currentRank) {
-      return;
+      // The next operation belongs to a team below the highlighted row. This can
+      // happen after rewinding when tied teams end up in a different order. Move
+      // the highlight to that team and apply the operation instead of stalling.
+      this.currentIndex = currentRank - 1;
     }
 
     team.problemStatistics[pIx] = op.afterTeamProblemStatistics;
@@ -122,7 +125,7 @@ export class ResolverVue extends Resolver {
     {
       let j = this.oldRank - 1;
 
-      while (j >= 0 && Team.compare(this.teams[j], this.teams[j - 1]) < 0) {
+      while (j > 0 && Team.compare(this.teams[j], this.teams[j - 1]) < 0) {
         [this.teams[j], this.teams[j - 1]] = [this.teams[j - 1], this.teams[j]];
         this.teams[j].rank = j + 1;
         this.teams[j - 1].rank = j;

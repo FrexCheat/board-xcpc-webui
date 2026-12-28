@@ -16,18 +16,65 @@ intro:
 not-found: 未找到页面
 
 common:
+  copy_link: 复制链接
+  copy_embed_code: 复制嵌入代码
+  copy_success: 复制成功
+  copy_failed: 复制失败
+  clipboard_not_supported: 当前浏览器不支持剪贴板
   loading: 加载中
+  close: 关闭
   colon: ：
+
+filter_modal:
+  team: 队伍
+  location: 座位号
+  organization: 组织
 
 index:
   start: 开始时间
   duration: 持续时长
+  all_contests: 全部赛事
+  browse: 浏览
+  sections: 分类
+  contest_count: "{count} 场比赛"
+
+problem:
+  test_cases: "测试点：{count}"
+  time_limit: "时间限制 {time}s"
+  memory_limit: "内存限制 {memory}MB"
+
+problem_statistics:
+  accepted_teams: 通过队伍
+  acceptance_rate: 通过率
+  first_solve: 首杀时间
+  accepted_time_distribution: 通过时间分布
+  wrong_attempts_before_ac: 首次通过前的错误提交分布
+  wrong_attempts_axis: 错误提交数
+
+submission:
+  test_results: 测试结果
+  tests_passed: "{passed}/{total} 通过"
+  judgement: "第 {index} 次评测"
+  time_limit: "时间限制 {time}s"
+  memory_limit: "内存限制 {memory}MB"
+  max_run_time: "最长用时 {time}"
+
+submission_statistics:
+  submissions: 提交数
+  verdict_title: 判题结果分布
+  over_time_title: 提交时间分布
+  language_title: 语言分布
+  language_verdict_title: 各语言判题结果
+  other_languages: 其他
+  minutes: 分钟
+  no_submissions: 暂无提交
 
 type_menu:
   rank: 排名
   overview: 简介
   submissions: 提交
   statistics: 统计
+  seat_map: 座位
   streams: 直播
   balloon: 气球
   resolver: 滚榜
@@ -36,7 +83,7 @@ type_menu:
   utility: 工具
   countdown: 倒计时
   teams: 队伍
-  info: 信息
+  info: 图例解释
 
 info_modal:
   color_legend: 颜色图例
@@ -46,6 +93,16 @@ streams:
   screen: 屏幕
   unavailable: 直播不可用
   realtime_reaction: 实时反应
+  live: 直播
+  playback: 回放
+  playback_range: "{start} - {end}"
+  playback_position: 回放起点
+  loading_recordings: 正在加载录像...
+  no_recordings: 暂无录像
+  recordings_failed: 录像加载失败
+  recording_range: 录像范围
+  no_recording: 无录像
+  no_recording_at_time: 该时间点没有录像
   layout:
     side_by_side: 并排
     pip: 画中画
@@ -60,6 +117,29 @@ streams:
 utility:
   tools: 工具集
   export: 导出
+  export_image: 导出图片
+  copy_image: 复制图片
+  download: 下载
+  download_success: 下载成功
+  download_failed: 下载失败
+  group: 组别
+  teams: 队伍数
+  decrease_teams: 减少队伍数
+  increase_teams: 增加队伍数
+  image_place: 排名
+  image_team: 队伍
+  image_solved: 过题数
+  image_penalty: 罚时
+  event_feed_note: |-
+    基于榜单数据生成的 CCS 2023-06 event feed。
+    它是最终快照，而非原始事件流。
+    各类 ID 可能经过清洗或重新生成。
+    判题与 run 记录由提交的最终状态推导。
+    时间字段为构造值，且没有逐测试点结果。
+    语言元数据、判题类型和奖项均为推导或构造。
+    赛后 state 时间点为合成值。
+    提交文件链接为占位符。
+    不包含源码文件、账号、clarification 和人员（persons）信息。
 
 standings:
   start_time: 开始时间
@@ -69,14 +149,22 @@ standings:
 
   place: Place
   organization: Organization
+  organizations: 组织
   team: Team
-  group: Group
+  teams: 队伍
+  group: 组别
   solved: Solved
   penalty: Penalty
   dirt: Dirt
   se: SE
 
   statistics:
+    tabs:
+      overview: 概览
+      problems: 题目
+      submissions: 提交
+      languages: 语言
+      teams: 队伍
     submitted: Submitted
     attempted: Attempted
     accepted: Accepted
@@ -90,6 +178,15 @@ standings:
       teams: 队伍数
       submissions: 提交数
     submit_heatmap: 提交热力图
+    problem_difficulty: 题目难度
+    solved_teams: 通过队伍
+    acceptance_rate: 通过率
+    problem: 题目
+    submission_classification: 提交分类
+    team_solved_count: 队伍过题数
+    solved_problems: 过题数
+    cumulative_solved: 累计过题数
+    minutes: 分钟
 
   options:
     calculation_of_penalty: 罚时计算方式
@@ -103,6 +200,26 @@ submissions:
 balloons:
   filter: 筛选器
 
+team_statistics:
+  title: 题目提交
+  solved_summary: 通过
+  wrong_summary: 错误
+  pending_summary: 判题中
+  attempts: "提交 {count} 次"
+  wrong_count: "错误 {count} 次"
+  no_attempts: 未提交
+  status:
+    accepted: 通过
+    pending: 判题中
+    wrong_answer: 答案错误
+    not_submitted: 未提交
+
+team_place_chart:
+  title: 排名变化趋势图
+  time_axis: 时间（分钟）
+  place_axis: 排名
+  last_solved_problem: 最后通过题目
+
 team_info:
   rank: 排名
   team_id: 队伍 ID
@@ -115,6 +232,7 @@ team_info:
   members: 队员
   coaches: 教练
   location: 位置
+  ip: IP
   award: 奖项
 
 medal:

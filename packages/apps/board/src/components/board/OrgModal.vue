@@ -7,13 +7,9 @@ const props = defineProps<{
 
   rank: Rank;
   organization: Organization;
+  nested?: boolean;
 }>();
 const emit = defineEmits(["update:isHidden"]);
-
-const TYPE_OVERVIEW = "overview";
-const TYPE_TEAMS = "teams";
-
-const types = [TYPE_OVERVIEW, TYPE_TEAMS];
 
 const { locale } = useI18n();
 const lang = computed(() => locale.value as unknown as Lang);
@@ -27,8 +23,6 @@ const isHidden = computed({
   },
 });
 
-const currentType = ref(TYPE_OVERVIEW);
-
 const rank = computed(() => props.rank);
 const organization = computed(() => props.organization);
 
@@ -40,6 +34,7 @@ const headerTitle = computed(() => {
 <template>
   <Modal
     v-model:is-hidden="isHidden"
+    :scrollable="true"
   >
     <template #header>
       <div
@@ -61,9 +56,8 @@ const headerTitle = computed(() => {
               space-x-4
             >
               <Badge
-                v-if="organization.logo"
                 :image="organization.logo"
-                width-class="h-16 w-16"
+                class="h-16 w-16"
               />
 
               <Tooltip>
@@ -90,11 +84,6 @@ const headerTitle = computed(() => {
                 </template>
               </Tooltip>
             </div>
-
-            <ModalMenu
-              v-model:current-type="currentType"
-              :types="types"
-            />
           </div>
         </div>
       </div>
@@ -103,28 +92,19 @@ const headerTitle = computed(() => {
     <div
       w-full
       font-bold font-mono
-      flex items-center justify-center
     >
-      <div
-        v-if="currentType === TYPE_OVERVIEW"
-        w-full
-      >
-        <OrgOverview
-          :rank="rank"
-          :organization="organization"
-        />
-      </div>
+      <OrgOverview
+        :rank="rank"
+        :organization="organization"
+      />
 
-      <div
-        v-if="currentType === TYPE_TEAMS"
+      <OrgBoard
         w-full
-      >
-        <OrgBoard
-          w-full
-          :rank="rank"
-          :organization-id="organization.id"
-        />
-      </div>
+        mt-8
+        :rank="rank"
+        :organization-id="organization.id"
+        :readonly="nested"
+      />
     </div>
   </Modal>
 </template>

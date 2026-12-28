@@ -6,11 +6,39 @@ XCPCIO provides 3 powerful Python CLI tools for working with CCS (Contest Contro
 
 ## Installation
 
+### pip
+
 ```bash
 pip install xcpcio
 
 # For users in Mainland China, use Tsinghua mirror for faster installation:
 pip install xcpcio -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+### uv
+
+[uv](https://docs.astral.sh/uv/) can install the CLI tools in an isolated environment or run them without installing:
+
+```bash
+# Install xcpcio as a uv tool; this puts clics-uploader, clics-archiver and clics-server on PATH
+uv tool install xcpcio
+
+# Or run a tool directly without installing it
+uvx --from xcpcio clics-uploader --help
+```
+
+`--from xcpcio` is required with `uvx` because the command names differ from the package name.
+Upgrade an installed tool later with `uv tool upgrade xcpcio`.
+
+For users in Mainland China, point uv at the Tsinghua PyPI mirror:
+
+```bash
+# Set the mirror for all uv commands in the current shell
+export UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"
+
+# Or pass the mirror per command
+uv tool install xcpcio --default-index https://pypi.tuna.tsinghua.edu.cn/simple
+uvx --default-index https://pypi.tuna.tsinghua.edu.cn/simple --from xcpcio clics-uploader --help
 ```
 
 ## clics-uploader
@@ -27,6 +55,16 @@ clics-uploader \
   --xcpcio-api-token YOUR_TOKEN
 ```
 
+With uv, you can run the uploader without installing it:
+
+```bash
+uvx --from xcpcio clics-uploader \
+  --base-url https://domjudge/api \
+  --contest-id contest123 \
+  -u admin -p secret \
+  --xcpcio-api-token YOUR_TOKEN
+```
+
 ### Options
 
 | Option               | Short | Description                                              |
@@ -35,13 +73,19 @@ clics-uploader \
 | `--contest-id`       |       | Contest ID to upload (required)                          |
 | `--username`         | `-u`  | HTTP Basic Auth username for CLICS API (required)        |
 | `--password`         | `-p`  | HTTP Basic Auth password for CLICS API (required)        |
-| `--xcpcio-api-url`   |       | XCPCIO API URL                                           |
+| `--xcpcio-api-url`   |       | XCPCIO API URL (default: derived from the token suffix)  |
 | `--xcpcio-api-token` |       | XCPCIO API token (required)                              |
 | `--cache-dir`        |       | Directory for checksum cache files (default: ~/.xcpcio/) |
 | `--timeout`          |       | Request timeout in seconds (default: 30)                 |
 | `--max-concurrent`   |       | Max concurrent requests for CLICS API (default: 10)      |
 | `--log-level`        |       | Log level: DEBUG, INFO, WARNING, ERROR (default: INFO)   |
 | `--verbose`          | `-v`  | Enable verbose logging (same as --log-level DEBUG)       |
+| `--upload-logo`      |       | Fetch and upload organization logos (default: enabled)   |
+| `--upload-banner`    |       | Fetch and upload the contest banner (default: enabled)   |
+
+When `--xcpcio-api-url` is omitted, the uploader picks the endpoint from the last two characters of the token:
+`SH` uses `https://api.xcpcio.com`, `HK` uses `https://api-i18n.xcpcio.com`, and any other suffix falls back to
+`https://api.xcpcio.com`. Pass `--xcpcio-api-url` to override the selection explicitly.
 
 ### How It Works
 
@@ -52,6 +96,15 @@ The uploader:
 3. Uploads only changed data to XCPCIO
 4. Polls every 5 seconds for updates
 5. Continues until interrupted (Ctrl+C)
+
+Organization logos are uploaded by default (disable with `--no-upload-logo`). Logos are fetched from the CLICS API
+and uploaded to XCPCIO as `organizations/{organization_id}/{filename}`. Logos are revalidated on every poll with
+HTTP conditional requests (`If-None-Match` / `If-Modified-Since`) and uploaded only when they change. If the CLICS
+API does not provide validators, logos are re-fetched when the organizations data changes.
+
+The contest banner is uploaded by default (disable with `--no-upload-banner`). The banner is fetched from the CLICS
+API and uploaded to XCPCIO as `contest/{filename}`. Banners are revalidated on every poll with HTTP conditional
+requests, the same as logos.
 
 ### Advanced Usage
 

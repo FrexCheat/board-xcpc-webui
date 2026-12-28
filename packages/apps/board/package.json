@@ -1,9 +1,9 @@
 {
   "name": "@xcpcio/board-app",
   "type": "module",
-  "version": "0.84.0",
+  "version": "0.108.0",
   "description": "The ICPC Series Competition Leaderboard Visualization Engine",
-  "author": "Dup4 <hi@dup4.com>",
+  "author": "Dup4 <dup4@xcpcio.com>",
   "license": "MIT",
   "funding": "https://github.com/sponsors/Dup4",
   "homepage": "https://xcpcio.com",
@@ -27,7 +27,7 @@
     "src"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=24.15.0"
   },
   "scripts": {
     "dev": "vite --port 3333",
@@ -35,11 +35,20 @@
     "preview": "vite preview",
     "preview-https": "serve dist",
     "start": "npm run preview",
+    "test": "vitest run",
     "test:e2e": "cypress open",
     "typecheck": "vue-tsc --noEmit",
     "sizecheck": "npx vite-bundle-visualizer"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "catalog:",
+    "@codemirror/lang-json": "catalog:",
+    "@codemirror/language": "catalog:",
+    "@codemirror/lint": "catalog:",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:",
+    "@lezer/common": "catalog:",
+    "@lezer/highlight": "catalog:",
     "@tanstack/vue-query": "catalog:",
     "@unhead/vue": "catalog:",
     "@unocss/reset": "catalog:",
@@ -48,6 +57,7 @@
     "@vueuse/router": "catalog:",
     "@xcpcio/core": "workspace:*",
     "@xcpcio/types": "workspace:*",
+    "codemirror": "catalog:",
     "dayjs": "catalog:",
     "file-saver": "catalog:",
     "floating-vue": "catalog:",
@@ -105,7 +115,6 @@
     "vite-plugin-inspect": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
     "vite-plugin-vue-layouts": "catalog:",
-    "vite-plugin-webfont-dl": "catalog:",
     "vite-ssg": "catalog:",
     "vite-ssg-sitemap": "catalog:",
     "vitest": "catalog:",

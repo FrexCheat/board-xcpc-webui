@@ -3,22 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
-    <title>Board - XCPCIO</title>
-
-    <!-- Google Tag Manager -->
-    <script>
-      (function (w, d, s, l, i) {
-        w[l] = w[l] || [];
-        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != "dataLayer" ? "&l=" + l : "";
-        j.async = true;
-        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-        f.parentNode.insertBefore(j, f);
-      })(window, document, "script", "dataLayer", "GTM-WHLF55BJ");
-    </script>
-    <!-- End Google Tag Manager -->
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="mask-icon" href="/balloon-512x512.svg" color="#00aba9" />
@@ -26,23 +10,10 @@
     <meta name="msapplication-TileColor" content="#00aba9" />
 
     <meta name="author" content="Dup4" />
-    <meta name="title" content="Board - XCPCIO" />
-    <meta name="description" content="The ICPC Series Competition Leaderboard Visualization Engine." />
-    <meta name="keywords" content="ICPC, Rank, Board, Leaderboard, ScoreBoard, Standings" />
 
-    <meta property="og:site_name" content="XCPCIO" />
-    <meta property="og:title" content="Board - XCPCIO" />
-    <meta property="og:description" content="The ICPC Series Competition Leaderboard Visualization Engine." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://xcpcio.com/og.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-
-    <meta name="twitter:title" content="Board - XCPCIO" />
-    <meta name="twitter:description" content="The ICPC Series Competition Leaderboard Visualization Engine." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://xcpcio.com/og.png" />
+    <!--!xcpcio-og:start-->
+    <title>Board - XCPCIO</title>
+    <!--!xcpcio-og:end-->
 
     <script>
       function normalizePath(path) {
@@ -92,6 +63,54 @@
         window.REFETCH_INTERVAL = 15_000;
       }
     </script>
+
+    <!--!xcpcio-runtime-config-->
+
+    <script>
+      (function () {
+        function normalizeBase(base) {
+          if (!base) {
+            return "/";
+          }
+
+          try {
+            if (/^[a-z][a-z\d+.-]*:\/\//i.test(base)) {
+              base = new URL(base).pathname;
+            }
+          } catch (e) {}
+
+          if (base.charAt(0) !== "/") {
+            base = "/" + base;
+          }
+
+          return base.replace(/\/+$/, "") || "/";
+        }
+
+        var base = "/";
+        try {
+          base = (window.RUNTIME_CONFIG && window.RUNTIME_CONFIG.baseUrl) || window.BASE_URL || "/";
+        } catch (e) {}
+        base = normalizeBase(base);
+
+        var pageType = "";
+        try {
+          pageType = (window.RUNTIME_CONFIG && window.RUNTIME_CONFIG.pageType) || "";
+        } catch (e) {}
+
+        var path = location.pathname.replace(/\/+$/, "") || "/";
+        var isIndexPage = path === base || pageType === "index";
+        var content = isIndexPage ? "width=device-width, initial-scale=1, viewport-fit=cover" : "width=980";
+
+        var meta = document.querySelector('meta[name="viewport"]');
+        if (!meta) {
+          meta = document.createElement("meta");
+          meta.setAttribute("name", "viewport");
+          document.head.appendChild(meta);
+        }
+        meta.setAttribute("content", content);
+      })();
+    </script>
+
     <script>
       (function () {
         if (!localStorage.getItem("vueuse-color-scheme")) {
@@ -107,44 +126,10 @@
     </script>
   </head>
   <body class="font-sans">
-    <!-- Google Tag Manager (noscript) -->
-    <noscript
-      ><iframe
-        src="https://www.googletagmanager.com/ns.html?id=GTM-WHLF55BJ"
-        height="0"
-        width="0"
-        style="display: none; visibility: hidden"
-      ></iframe
-    ></noscript>
-    <!-- End Google Tag Manager (noscript) -->
-
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
+    <!--!xcpcio-noscript:start-->
     <noscript>This website requires JavaScript to function properly. Please enable JavaScript to continue.</noscript>
-    <script>
-      try {
-        var umamiJSUrl = __UMAMI_JS_URL__;
-        var umamiWebsiteId = __UMAMI_WEBSITE_ID__;
-        (function () {
-          var script = document.createElement("script");
-          script.src = umamiJSUrl;
-          script.defer = true;
-          script.setAttribute("data-website-id", umamiWebsiteId);
-          var s = document.getElementsByTagName("script")[0];
-          s.parentNode.insertBefore(script, s);
-        })();
-      } catch (e) {}
-
-      try {
-        var baiduAnalyticsId = __BAIDU_ANALYTICS_ID__;
-        var _hmt = _hmt || [];
-        (function () {
-          var hm = document.createElement("script");
-          hm.src = `https://hm.baidu.com/hm.js?${baiduAnalyticsId}`;
-          var s = document.getElementsByTagName("script")[0];
-          s.parentNode.insertBefore(hm, s);
-        })();
-      } catch (e) {}
-    </script>
+    <!--!xcpcio-noscript:end-->
   </body>
 </html>

@@ -1,22 +1,39 @@
 <script setup lang="ts">
 import type { Item } from "@board/components/board/SecondLevelMenu.vue";
-import type { Contest, Submissions, Teams } from "@xcpcio/core";
+import type { Contest, SelectOptionItem, Submissions, Team, Teams } from "@xcpcio/core";
 import type { Contest as IContest, Submissions as ISubmissions, Teams as ITeams, Lang } from "@xcpcio/types";
+
+import FilterModal from "@board/components/board/FilterModal.vue";
+import AsyncLoading from "@board/components/common/AsyncLoading.vue";
+import { setFallbackIndexPath } from "@board/composables/indexPage";
+import { isBoardDataNotFound } from "@board/composables/useQueryBoardData";
 
 import { createContest, createSubmissions, createTeams, getImageSource, getTimeDiff, Rank, RankOptions } from "@xcpcio/core";
 import { ContestState } from "@xcpcio/types";
 
-import _ from "lodash";
+import cloneDeep from "lodash/cloneDeep";
 
 const props = defineProps<{
   dataSourceUrl?: string;
+  allowIndexFallback?: boolean;
 }>();
 
 const route = useRoute();
-const title = useTitle(TITLE_SUFFIX);
+const boardPath = props.dataSourceUrl ?? route.path;
+// Keep the server-rendered title until the contest data resolves instead of
+// flashing a generic title during loading.
+const title = useTitle();
 const { t, locale } = useI18n();
 const lang = computed(() => locale.value as unknown as Lang);
 const { isAnyModalOpen } = useModalStack();
+
+// Keep the Highcharts statistics view out of the initial board chunk.
+const Statistics = defineAsyncComponent({
+  loader: () => import("@board/components/board/Statistics.vue"),
+  loadingComponent: AsyncLoading,
+  delay: 150,
+  timeout: 15000,
+});
 
 const firstLoaded = ref(false);
 const contestData = ref({} as Contest);
@@ -32,7 +49,22 @@ const enableAutoScroll = ref(false);
 (() => {
   const filterOrganizations = useLocalStorageForFilterOrganizations();
   const filterTeams = useLocalStorageForFilterTeams();
-  const filterTeamIds = useLocalStorageForFilterTeamIds();
+
+  // The separate Team ID filter was removed. Its saved values are team IDs,
+  // so fold them into the team filter and drop the legacy key.
+  const legacyFilterTeamIdsKey = getLegacyLocalStorageKeyForFilterTeamIds();
+  const legacyFilterTeamIds = useStorage<Array<SelectOptionItem>>(legacyFilterTeamIdsKey, []);
+
+  if (legacyFilterTeamIds.value.length > 0) {
+    const selectedTeamIds = new Set(filterTeams.value.map(item => item.value));
+
+    filterTeams.value = [
+      ...filterTeams.value,
+      ...legacyFilterTeamIds.value.filter(item => !selectedTeamIds.has(item.value)),
+    ];
+
+    legacyFilterTeamIds.value = null;
+  }
 
   if (filterOrganizations.value.length > 0) {
     rankOptions.value.setFilterOrganizations(filterOrganizations.value);
@@ -40,10 +72,6 @@ const enableAutoScroll = ref(false);
 
   if (filterTeams.value.length > 0) {
     rankOptions.value.setFilterTeams(filterTeams.value);
-  }
-
-  if (filterTeamIds.value.length > 0) {
-    rankOptions.value.setFilterTeamIds(filterTeamIds.value);
   }
 })();
 
@@ -86,7 +114,7 @@ function reBuildRank(options = { force: false }) {
   isReBuildRank.value = true;
 
   const newRank = new Rank(contestData.value, teamsData.value, submissionsData.value);
-  newRank.options = _.cloneDeep(rankOptions.value);
+  newRank.options = cloneDeep(rankOptions.value);
   newRank.setReplayTime(replayStartTime.value);
 
   newRank.buildRank();
@@ -97,10 +125,21 @@ function reBuildRank(options = { force: false }) {
 
 function updateContestName() {
   contestName.value = contestData.value.name.getOrDefault(lang.value);
-  title.value = `${contestName.value} | ${TITLE_SUFFIX}`;
+  title.value = `${contestName.value} - XCPCIO`;
 }
 
-const { data, isError, error, refetch } = useQueryBoardData(props.dataSourceUrl ?? route.path);
+const { data, isError, error, refetch } = useQueryBoardData(boardPath);
+
+watch([isError, error], () => {
+  if (!props.allowIndexFallback || props.dataSourceUrl) {
+    return;
+  }
+
+  if (isBoardDataNotFound(error.value)) {
+    setFallbackIndexPath(boardPath);
+  }
+}, { immediate: true });
+
 watch(data, async () => {
   if (data.value === null || data.value === undefined) {
     return;
@@ -138,7 +177,7 @@ function dynamicReBuildRank() {
 
 watch(rankOptions.value, () => {
   if (!rank.value.options.isNeedReBuildRank(rankOptions.value)) {
-    rank.value.options = _.cloneDeep(rankOptions.value);
+    rank.value.options = cloneDeep(rankOptions.value);
     return;
   }
 
@@ -166,35 +205,61 @@ watch(rankOptions.value, () => {
   });
 }
 
-const typeMenuList = ref<Array<Item>>([
-  {
-    title: "type_menu.rank",
-    keyword: "rank",
-    isDefault: true,
-  },
-  {
-    title: "type_menu.submissions",
-    keyword: "submissions",
-  },
-  {
-    title: "type_menu.statistics",
-    keyword: "statistics",
-  },
-  {
-    title: "type_menu.utility",
-    keyword: "utility",
-  },
-  {
-    title: "type_menu.filter",
-    keyword: "filter",
-    isModal: true,
-  },
-  {
-    title: "type_menu.options",
-    keyword: "options",
-    isModal: true,
-  },
-]);
+const typeMenuList = computed<Array<Item>>(() => {
+  const items: Array<Item> = [
+    {
+      title: "type_menu.rank",
+      keyword: "rank",
+      isDefault: true,
+    },
+    {
+      title: "type_menu.submissions",
+      keyword: "submissions",
+    },
+    {
+      title: "type_menu.statistics",
+      keyword: "statistics",
+    },
+    {
+      title: "type_menu.utility",
+      keyword: "utility",
+    },
+  ];
+
+  if (rank.value.contest?.seatMap) {
+    items.push({
+      title: "type_menu.seat_map",
+      keyword: "seat_map",
+    });
+  }
+
+  items.push(
+    {
+      title: "type_menu.filter",
+      keyword: "filter",
+      isModal: true,
+    },
+    {
+      title: "type_menu.options",
+      keyword: "options",
+      isModal: true,
+    },
+  );
+
+  return items;
+});
+
+const filteredTeamIds = computed(() => {
+  return new Set((rank.value.teams ?? []).map(team => team.id));
+});
+
+const selectedTeam = ref<Team | null>(null);
+const isHiddenTeamModal = ref(true);
+
+function onSeatClick(team: Team) {
+  selectedTeam.value = team;
+  isHiddenTeamModal.value = false;
+}
 
 const group = computed(() => {
   return rank.value.contest.group;
@@ -219,6 +284,7 @@ const groupMenuList = computed(() => {
 const currentType = ref("rank");
 const isHiddenOptionsModal = ref(true);
 const isHiddenFilterModal = ref(true);
+const filterModalRef = ref<InstanceType<typeof FilterModal> | null>(null);
 
 function onChangeCurrentType(type: string) {
   if (type === "options") {
@@ -347,7 +413,22 @@ onKeyStroke("S", (_e) => {
   }
 }, { dedupe: false });
 
-onKeyStroke("f", (e) => {
+onKeyStroke(["f", "F"], (e) => {
+  // Check for Command+F (Meta+F on macOS, Ctrl+F on other platforms)
+  if (!e.metaKey && !e.ctrlKey) {
+    return;
+  }
+
+  // The filter modal owns the shortcut while it is open: pressing it again
+  // closes the modal and keeps the filters that are already applied.
+  if (!isHiddenFilterModal.value) {
+    e.preventDefault();
+    filterModalRef.value?.confirmAndClose();
+    return;
+  }
+
+  // Leave other shortcuts and the browser's find bar alone while another
+  // modal is open.
   if (isAnyModalOpen()) {
     return;
   }
@@ -360,29 +441,11 @@ onKeyStroke("f", (e) => {
     return;
   }
 
-  // Check for Command+F (Meta+F on macOS, Ctrl+F on other platforms)
-  if (!e.metaKey && !e.ctrlKey) {
-    return;
-  }
-
   // Prevent browser's default find functionality
   e.preventDefault();
 
-  if (isUserTyping()) {
-    return;
-  }
-
-  if (!isHiddenFilterModal.value) {
-    isHiddenFilterModal.value = true;
-    return;
-  }
-
-  if (isAnyModalOpen()) {
-    return;
-  }
-
   isHiddenFilterModal.value = false;
-}, { dedupe: false, target: window });
+}, { dedupe: true, target: window });
 
 const reFetchThrottleFn = useThrottleFn(() => {
   refetch();
@@ -400,8 +463,59 @@ onUnmounted(() => {
   clearAutoScrollInterval();
 });
 
-const wrapperWidthClass = "w-full sm:w-[1280px] xl:w-screen";
-const widthClass = "w-full sm:w-[1260px] xl:w-screen";
+const wrapperWidthClass = "w-full";
+const widthClass = "w-full";
+
+const rankTableContainer = ref<HTMLElement | null>(null);
+const rankTableInner = ref<HTMLElement | null>(null);
+
+function updateRankTableZoom() {
+  const container = rankTableContainer.value;
+  const inner = rankTableInner.value;
+  if (!container || !inner) {
+    return;
+  }
+
+  const table = container.querySelector<HTMLTableElement>("table.standings");
+  if (!table) {
+    return;
+  }
+
+  // Measure at 100% because getBoundingClientRect() already reflects the zoom.
+  inner.style.zoom = "";
+
+  const containerWidth = container.clientWidth;
+  const tableWidth = table.getBoundingClientRect().width;
+  // The table fills the available width up to its max-content width, so it only
+  // needs zooming when its preferred width clearly exceeds the container. The
+  // small tolerance avoids a pointless zoom (and Safari's zoom quirks) when the
+  // two are only a fraction of a pixel apart.
+  // Keep this comparison in `>=` form: UnoCSS's attributify extractor mistakes
+  // a `<=` in script code for a tag start and skips everything up to the next
+  // `>`, which silently dropped the template's `font-serif` utilities from the
+  // dev CSS.
+  if (containerWidth === 0 || containerWidth * 1.01 >= tableWidth) {
+    return;
+  }
+
+  // The fitted width is a fixed point of the auto table layout: the zoom makes
+  // the available width larger again, but the table then scales back to the
+  // container. Leave a little slack for engine rounding and WebKit's zoom
+  // quirks.
+  const zoom = (containerWidth / tableWidth) * 0.995;
+  inner.style.zoom = String(zoom);
+}
+
+useResizeObserver(rankTableContainer, updateRankTableZoom);
+
+watch(lang, () => {
+  nextTick(updateRankTableZoom);
+});
+
+onMounted(() => {
+  nextTick(updateRankTableZoom);
+  void document.fonts.ready.then(updateRankTableZoom);
+});
 </script>
 
 <template>
@@ -429,9 +543,10 @@ const widthClass = "w-full sm:w-[1260px] xl:w-screen";
     >
       <div
         v-if="rank.contest.banner"
+        :class="[widthClass]"
       >
         <div
-          :class="[widthClass]"
+          class="w-full"
           flex justify-center items-center
         >
           <div class="w-[92%]">
@@ -439,6 +554,8 @@ const widthClass = "w-full sm:w-[1260px] xl:w-screen";
               :src="getImageSource(rank.contest.banner, DATA_HOST)"
               class="w-full"
               alt="banner"
+              decoding="async"
+              fetchpriority="high"
             >
           </div>
         </div>
@@ -446,16 +563,19 @@ const widthClass = "w-full sm:w-[1260px] xl:w-screen";
 
       <div
         v-if="!rank.contest.banner || (rank.contest.banner && rank.contest.bannerMode === 'ALL')"
-        class="title"
+        class="title font-serif"
         :class="[widthClass]"
         flex justify-center
-        text-center text-3xl font-normal font-serif
+        text-center text-3xl font-normal
         mb-2
       >
-        <div class="max-w-[92%]">
+        <h1 class="max-w-[92%]">
           {{ contestName }}
-        </div>
+        </h1>
       </div>
+      <h1 v-else class="sr-only">
+        {{ contestName }}
+      </h1>
 
       <div>
         <BoardTab
@@ -555,10 +675,17 @@ const widthClass = "w-full sm:w-[1260px] xl:w-screen";
         >
           <div
             v-if="currentType === 'rank'"
+            ref="rankTableContainer"
+            class="w-full overflow-x-clip"
           >
-            <Standings
-              :rank="rank"
-            />
+            <div
+              ref="rankTableInner"
+              class="rank-table-inner w-fit max-w-full mx-auto"
+            >
+              <Standings
+                :rank="rank"
+              />
+            </div>
           </div>
 
           <div
@@ -594,6 +721,19 @@ const widthClass = "w-full sm:w-[1260px] xl:w-screen";
               :rank="rank"
             />
           </div>
+
+          <div
+            v-if="currentType === 'seat_map' && rank.contest.seatMap"
+            class="w-full"
+          >
+            <SeatMapView
+              :rank="rank"
+              :seat-map="rank.contest.seatMap!"
+              :filtered-team-ids="filteredTeamIds"
+              :all-teams="rank.originTeams"
+              @seat-click="onSeatClick"
+            />
+          </div>
         </div>
       </div>
 
@@ -605,8 +745,16 @@ const widthClass = "w-full sm:w-[1260px] xl:w-screen";
         />
       </div>
 
+      <TeamModal
+        v-if="selectedTeam && !isHiddenTeamModal"
+        v-model:is-hidden="isHiddenTeamModal"
+        :rank="rank"
+        :team="selectedTeam"
+      />
+
       <FilterModal
         v-if="!isHiddenFilterModal"
+        ref="filterModalRef"
         v-model:is-hidden="isHiddenFilterModal"
         v-model:rank-options="rankOptions"
         :rank="rank"
@@ -631,5 +779,15 @@ const widthClass = "w-full sm:w-[1260px] xl:w-screen";
   position: relative;
   overflow: hidden;
   text-align: center;
+}
+
+/* Phones use the default ~980px layout viewport; the standings table is fitted
+   with a fixed layout there (see Standings.less). Give the wrapper the full
+   content width so the percentage-width table resolves against it. */
+@media (min-width: 960px) and (max-width: 1000px) {
+  .rank-table-inner {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
 }
 </style>

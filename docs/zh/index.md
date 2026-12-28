@@ -15,12 +15,12 @@ hero:
       link: /zh/guide/
     - theme: alt
       text: 榜单
-      link: https://xcpcio.com/board/
-      target: _blank
+      link: https://xcpcio.com/zh/board/
+      target: \_blank
     - theme: alt
       text: GitHub
       link: https://github.com/xcpcio/xcpcio
-      target: _blank
+      target: \_blank
 
 features:
   - icon: <span class="i-oui-app-management"></span>

@@ -1,15 +1,25 @@
 import type { DefaultTheme } from "vitepress";
 import { defineAdditionalConfig } from "vitepress";
-import { version } from "../package.json";
+import packageJson from "../package.json" with { type: "json" };
 
-const Guides: DefaultTheme.NavItemWithLink[] = [
+const { version } = packageJson;
+
+// Shared by the navbar and the sidebar. `NavItemWithLink["link"]` also accepts
+// a `(payload: PageData) => string` resolver, which `SidebarItem["link"]` does
+// not, so a plain string link is the common denominator of the two.
+interface NavSidebarItem {
+  text: string;
+  link: string;
+}
+
+const Guides: NavSidebarItem[] = [
   { text: "快速开始", link: "/zh/guide/" },
   { text: "榜单集成", link: "/zh/guide/board" },
   { text: "数据格式", link: "/zh/guide/data-format" },
   { text: "Clics 工具集", link: "/zh/guide/clics-utility" },
 ];
 
-const Sponsors: DefaultTheme.NavItemWithLink[] = [
+const Sponsors: NavSidebarItem[] = [
   { text: "赞助我们", link: "/zh/sponsor/" },
   { text: "杭师 Coder", link: "/zh/sponsor/hznu-coder" },
 ];
@@ -46,7 +56,7 @@ const Nav: DefaultTheme.NavItem[] = [
     ],
     activeMatch: "^/zh/sponsor/",
   },
-  { text: "榜单", link: "https://xcpcio.com/board/" },
+  { text: "榜单", link: "https://xcpcio.com/zh/board/" },
   {
     text: `v${version}`,
     items: [
@@ -137,6 +147,7 @@ const ICPCs: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       { text: "World Finals", link: "/zh/site/icpc/2019/world-finals" },
+      { text: "银川", link: "/zh/site/icpc/2019/yinchuan" },
       { text: "Hong Kong", link: "/zh/site/icpc/2019/hongkong" },
       { text: "EC Final", link: "/zh/site/icpc/2019/ec-final" },
     ],

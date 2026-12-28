@@ -1,7 +1,6 @@
 import asyncio
 import atexit
 import hashlib
-import logging
 import shutil
 import tarfile
 import tempfile
@@ -13,15 +12,8 @@ import click
 import zstandard as zstd
 
 from xcpcio import __version__
+from xcpcio.app.common import setup_logging
 from xcpcio.clics.contest_archiver import APICredentials, ArchiveConfig, ContestArchiver
-
-
-def setup_logging(level: str = "INFO"):
-    """Setup logging configuration"""
-    logging.basicConfig(
-        level=getattr(logging, level.upper()),
-        format="%(asctime)s [%(name)s] %(filename)s:%(lineno)d %(levelname)s: %(message)s",
-    )
 
 
 def calculate_checksums(file_path: Path) -> dict:
@@ -72,6 +64,12 @@ def calculate_checksums(file_path: Path) -> dict:
     help="Log level",
 )
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose logging (same as --log-level DEBUG)")
+@click.option("--no-verify-ssl", is_flag=True, help="Disable SSL certificate verification for CLICS API")
+@click.option(
+    "--ssl-ca-cert",
+    type=click.Path(exists=True, path_type=Path),
+    help="Path to a CA certificate file for SSL verification",
+)
 def main(
     base_url: str,
     contest_id: str,
@@ -86,6 +84,8 @@ def main(
     max_concurrent: int,
     log_level: str,
     verbose: bool,
+    no_verify_ssl: bool,
+    ssl_ca_cert: Optional[Path],
 ):
     """
     Archive CCS Contest API data to contest package format.
@@ -163,6 +163,8 @@ def main(
         timeout=timeout,
         max_concurrent=max_concurrent,
         include_event_feed=not no_event_feed,
+        ssl_verify=not no_verify_ssl,
+        ssl_ca_cert=ssl_ca_cert,
     )
 
     click.echo(f"Archiving contest '{contest_id}' from {base_url}")
@@ -215,7 +217,6 @@ def main(
         click.echo(click.style("Archive interrupted by user", fg="yellow"), err=True)
         raise click.Abort()
     except Exception as e:
-        click.echo(click.style(f"Error during archive: {e}", fg="red"), err=True)
         raise click.ClickException(str(e))
 
 

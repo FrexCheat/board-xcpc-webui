@@ -12,7 +12,7 @@ import { Award, MedalType } from "./award";
 import { Balloon } from "./balloon";
 import { I18nText } from "./basic-types";
 import { BattleOfGiants } from "./battle-of-giants";
-import { Organization } from "./organization";
+import { createOrganizationLogoFromTemplate, Organization } from "./organization";
 import { TeamProblemStatistics } from "./problem";
 import { RankStatistics } from "./rank-statistics";
 import { Submission } from "./submission";
@@ -30,8 +30,6 @@ export class RankOptions {
   filterOrganizationMap: Map<string, SelectOptionItem>;
   filterTeams: Array<SelectOptionItem>;
   filterTeamMap: Map<string, SelectOptionItem>;
-  filterTeamIds: Array<SelectOptionItem>;
-  filterTeamIdMap: Map<string, SelectOptionItem>;
 
   enableAnimatedSubmissions: boolean;
 
@@ -50,8 +48,6 @@ export class RankOptions {
 
     this.filterTeams = [];
     this.filterTeamMap = new Map<string, SelectOptionItem>();
-    this.filterTeamIds = [];
-    this.filterTeamIdMap = new Map<string, SelectOptionItem>();
 
     this.enableAnimatedSubmissions = false;
 
@@ -71,8 +67,6 @@ export class RankOptions {
 
     this.filterTeams = self.filterTeams;
     this.filterTeamMap = self.filterTeamMap;
-    this.filterTeamIds = self.filterTeamIds;
-    this.filterTeamIdMap = self.filterTeamIdMap;
 
     this.enableAnimatedSubmissions = self.enableAnimatedSubmissions;
 
@@ -121,16 +115,6 @@ export class RankOptions {
 
     this.filterTeams = filterTeams;
     this.filterTeamMap = m;
-  }
-
-  setFilterTeamIds(filterTeamIds: Array<SelectOptionItem>) {
-    const m = new Map<string, SelectOptionItem>();
-    filterTeamIds.forEach((item) => {
-      m.set(item.value, item);
-    });
-
-    this.filterTeamIds = filterTeamIds;
-    this.filterTeamIdMap = m;
   }
 
   isNeedReBuildRank(nextRankOptions: RankOptions): boolean {
@@ -284,6 +268,7 @@ export class Rank {
       org.id = t.organizationId;
       org.name = new I18nText();
       org.name.fallback = t.organizationName;
+      org.logo = createOrganizationLogoFromTemplate(this.contest.options.organizationLogoTemplate, org.id);
 
       org.teams.push(t);
       t.organization = org;
@@ -348,7 +333,6 @@ export class Rank {
         this.rankStatistics.teamSolvedNumIndex = Array.from({ length: this.contest.problems.length + 1 }).fill(0) as number[];
       })();
 
-      let preSubmissionTimestampToMinute = 0;
       const allSubmissions = this.getSubmissions();
 
       for (let ix = 0; ix < allSubmissions.length; ix++) {
@@ -426,7 +410,10 @@ export class Rank {
           }
         })();
 
-        if (s.timestampToMinute > preSubmissionTimestampToMinute || ix === allSubmissions.length - 1) {
+        const nextSubmission = allSubmissions[ix + 1];
+        const isLastSubmissionOfMinute = nextSubmission === undefined || nextSubmission.timestampToMinute > s.timestampToMinute;
+
+        if (isLastSubmissionOfMinute) {
           this.teams.forEach(t => t.calcSolvedData(this.contest.options));
           this.teams.sort(Team.compare);
           this.buildTeamRank();
@@ -441,8 +428,6 @@ export class Rank {
             ),
           );
         }
-
-        preSubmissionTimestampToMinute = s.timestampToMinute;
       }
 
       this.teams.forEach(t => t.calcSolvedData(this.contest.options));

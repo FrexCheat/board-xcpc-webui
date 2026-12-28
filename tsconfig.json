@@ -5,7 +5,6 @@
     "lib": [
       "esnext"
     ],
-    "baseUrl": ".",
     "module": "esnext",
     "moduleResolution": "Bundler",
     "paths": {
@@ -25,8 +24,10 @@
       "vite/client",
       "vitest/importMeta"
     ],
+    "allowImportingTsExtensions": true,
     "strict": true,
     "strictNullChecks": true,
+    "noEmit": true,
     "esModuleInterop": true,
     "skipDefaultLibCheck": true,
     "skipLibCheck": true

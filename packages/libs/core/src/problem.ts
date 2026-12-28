@@ -75,6 +75,8 @@ export class Problem {
   timeLimit?: string;
   memoryLimit?: string;
 
+  testDataCount?: number;
+
   balloonColor: BalloonColor;
 
   statistics: ProblemStatistics;
@@ -106,6 +108,7 @@ export function createProblem(problemJSON: IProblem): Problem {
 
   p.timeLimit = problemJSON.time_limit;
   p.memoryLimit = problemJSON.memory_limit;
+  p.testDataCount = problemJSON.test_data_count;
 
   if (problemJSON.balloon_color) {
     p.balloonColor = _.cloneDeep(problemJSON.balloon_color);
@@ -118,28 +121,6 @@ export function createProblem(problemJSON: IProblem): Problem {
 
 export function createProblems(problemsJSON: IProblems): Problems {
   return problemsJSON.map(pJSON => createProblem(pJSON));
-}
-
-export function createProblemsByProblemIds(problemIds: string[], balloonColors?: BalloonColor[]): Problems {
-  const problems = problemIds.map((label: string, index: number) => {
-    const p = new Problem();
-    p.id = index.toString();
-    p.label = label;
-
-    return p;
-  });
-
-  if (balloonColors !== undefined && balloonColors !== null) {
-    for (const index in balloonColors) {
-      problems[index].balloonColor = _.cloneDeep(balloonColors[index]);
-    }
-  }
-
-  problems.forEach((p) => {
-    p.balloonColor.color = getWhiteOrBlackColor(p.balloonColor.background_color as string);
-  });
-
-  return problems;
 }
 
 export class TeamProblemStatistics {

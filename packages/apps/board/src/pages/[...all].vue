@@ -1,18 +1,14 @@
 <script setup lang="ts">
-const { t } = useI18n();
+import { useIsContestIndexPage } from "@board/composables/indexPage";
+import { getRuntimeConfig } from "@board/composables/runtimeConfig";
+
 const route = useRoute();
+const runtimeConfig = getRuntimeConfig();
+const isContestIndexPage = useIsContestIndexPage();
 
-const contestTypes = [
-  "camp",
-  "icpc",
-  "ccpc",
-  "school-contest",
-  "provincial-contest",
-];
-
-const isNotFound = !contestTypes.some(c => route.fullPath.startsWith(`/${c}`));
-const component = useQueryForComponent();
-const dataSource = window.DATA_SOURCE;
+const queryComponent = useQueryForComponent();
+const component = computed(() => runtimeConfig.component ?? queryComponent.value);
+const dataSource = runtimeConfig.dataSource;
 </script>
 
 <template>
@@ -22,16 +18,12 @@ const dataSource = window.DATA_SOURCE;
     <Balloon v-else-if="component === 'balloon'" :data-source-url="dataSource" />
     <Countdown v-else-if="component === 'countdown'" :data-source-url="dataSource" />
   </div>
-  <div v-else-if="isNotFound" class="flex flex-col items-center">
-    <div text-4xl>
-      <div i-carbon-warning />
-    </div>
-    {{ t('not-found') }}
-    <GoBack />
-  </div>
-
+  <ContestIndexView
+    v-else-if="isContestIndexPage"
+    :path-prefix="route.path"
+  />
   <div v-else>
-    <Board />
+    <Board allow-index-fallback />
   </div>
 </template>
 

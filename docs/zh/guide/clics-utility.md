@@ -6,11 +6,39 @@ XCPCIO 提供了 3 个强大的 Python CLI 工具，用于处理 CCS（Contest C
 
 ## 安装
 
+### pip
+
 ```bash
 pip install xcpcio
 
 # 中国大陆用户推荐使用清华大学镜像源以获得更快的安装速度：
 pip install xcpcio -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+### uv
+
+[uv](https://docs.astral.sh/uv/) 可以将 CLI 工具安装到隔离环境中，也可以直接运行而无需安装：
+
+```bash
+# 将 xcpcio 安装为 uv tool，clics-uploader、clics-archiver 和 clics-server 会加入 PATH
+uv tool install xcpcio
+
+# 或者不安装，直接运行工具
+uvx --from xcpcio clics-uploader --help
+```
+
+由于命令名与包名不同，使用 `uvx` 时必须带上 `--from xcpcio`。
+之后可以用 `uv tool upgrade xcpcio` 升级已安装的工具。
+
+中国大陆用户可以将 uv 指向清华 PyPI 镜像：
+
+```bash
+# 在当前 shell 中为所有 uv 命令设置镜像
+export UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"
+
+# 或者只在单次命令中指定镜像
+uv tool install xcpcio --default-index https://pypi.tuna.tsinghua.edu.cn/simple
+uvx --default-index https://pypi.tuna.tsinghua.edu.cn/simple --from xcpcio clics-uploader --help
 ```
 
 ## clics-uploader
@@ -27,6 +55,16 @@ clics-uploader \
   --xcpcio-api-token YOUR_TOKEN
 ```
 
+使用 uv 时，无需安装即可运行上传器：
+
+```bash
+uvx --from xcpcio clics-uploader \
+  --base-url https://domjudge/api \
+  --contest-id contest123 \
+  -u admin -p secret \
+  --xcpcio-api-token YOUR_TOKEN
+```
+
 ### 选项
 
 | 选项                 | 简写 | 描述                                               |
@@ -35,13 +73,19 @@ clics-uploader \
 | `--contest-id`       |      | 要上传的比赛 ID (必需)                             |
 | `--username`         | `-u` | CLICS API 的 HTTP 基本认证用户名 (必需)            |
 | `--password`         | `-p` | CLICS API 的 HTTP 基本认证密码 (必需)              |
-| `--xcpcio-api-url`   |      | XCPCIO API URL                                     |
+| `--xcpcio-api-url`   |      | XCPCIO API URL (默认根据 token 后缀自动选择)       |
 | `--xcpcio-api-token` |      | XCPCIO API token (必需)                            |
 | `--cache-dir`        |      | 校验和缓存文件目录 (默认: ~/.xcpcio/)              |
 | `--timeout`          |      | 请求超时时间（秒）(默认: 30)                       |
 | `--max-concurrent`   |      | CLICS API 的最大并发请求数 (默认: 10)              |
 | `--log-level`        |      | 日志级别: DEBUG, INFO, WARNING, ERROR (默认: INFO) |
 | `--verbose`          | `-v` | 启用详细日志 (等同于 --log-level DEBUG)            |
+| `--upload-logo`      |      | 获取并上传组织 logo (默认: 开启)                   |
+| `--upload-banner`    |      | 获取并上传比赛 banner (默认: 开启)                 |
+
+未指定 `--xcpcio-api-url` 时，上传器会根据 token 的最后两个字符选择端点：
+`SH` 使用 `https://api.xcpcio.com`，`HK` 使用 `https://api-i18n.xcpcio.com`，其他后缀回退到
+`https://api.xcpcio.com`。可以通过 `--xcpcio-api-url` 显式覆盖该选择。
 
 ### 工作原理
 
@@ -52,6 +96,14 @@ clics-uploader \
 3. 仅上传变更的数据到 XCPCIO
 4. 每 5 秒轮询一次更新
 5. 持续运行直到中断 (Ctrl+C)
+
+默认会上传组织 logo（可用 `--no-upload-logo` 关闭）。上传器会从 CLICS API 获取组织 logo，并按
+`organizations/{organization_id}/{filename}` 上传到 XCPCIO。每轮会通过 HTTP 条件请求
+（`If-None-Match` / `If-Modified-Since`）校验 logo 是否变化，只有变化时才上传；如果 CLICS API
+不提供校验器，则在组织数据发生变化时重新获取。
+
+默认会上传比赛 banner（可用 `--no-upload-banner` 关闭）。上传器会从 CLICS API 获取比赛 banner，并按
+`contest/{filename}` 上传到 XCPCIO。与 logo 一样，每轮会通过 HTTP 条件请求校验 banner 是否变化，只有变化时才上传。
 
 ### 高级用法
 

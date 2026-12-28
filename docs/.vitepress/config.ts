@@ -1,10 +1,48 @@
-import { defineConfig, resolveSiteDataByRoute } from "vitepress";
+import type { HeadConfig } from "vitepress";
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitepress";
 
 const hostname = "https://xcpcio.com/";
 const ogImage = `${hostname}og.png`;
 const title = "XCPCIO";
 const description = "The ICPC Series Competition Leaderboard Visualization Engine.";
 const googleTagId = "GTM-WHLF55BJ";
+const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${hostname}#organization`,
+      "name": title,
+      "url": hostname,
+      "logo": `${hostname}logo.svg`,
+      "sameAs": ["https://github.com/xcpcio/xcpcio"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${hostname}#website`,
+      "name": title,
+      "url": hostname,
+      "description": description,
+      "publisher": { "@id": `${hostname}#organization` },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": `${hostname}board/?s={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
+
+function pageUrl(relativePath: string) {
+  return `${hostname}${relativePath}`
+    .replace(/\/index\.md$/, "/")
+    .replace(/\.md$/, "");
+}
 
 function getOgTitle(pageTitle: string) {
   if (pageTitle === title) {
@@ -48,6 +86,7 @@ export default defineConfig({
     ["meta", { property: "og:image:height", content: "630" }],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
     ["meta", { name: "twitter:image", content: ogImage }],
+    ["script", { type: "application/ld+json" }, JSON.stringify(structuredData)],
     [
       "script",
       {},
@@ -76,7 +115,7 @@ export default defineConfig({
       {},
       `
       try {
-        var umamiJSUrl = "https://umami.h.dup4.cn/script.js";
+        var umamiJSUrl = "https://xcpcio.com/umami/script.js";
         var umamiWebsiteId = "7a1a32ad-1684-4613-a7a4-589ba62f9b57";
         (function () {
           var script = document.createElement("script");
@@ -89,31 +128,49 @@ export default defineConfig({
       } catch (e) {}
       `,
     ],
+    [
+      "script",
+      {
+        "defer": "",
+        "src": "https://www.pvuv.ai/f.js",
+        "data-site": "6XcnHyjK",
+        "data-api": "https://in.pvuv.ai",
+      },
+    ],
   ],
 
-  transformHead: ({ pageData, siteConfig }) => {
+  transformHead: ({ pageData }) => {
     const title = getOgTitle(pageData.title);
     const description = getOgDescription(pageData.description);
-    const canonicalUrl = `${hostname}${pageData.relativePath}`
-      .replace(/\/index\.md$/, "/")
-      .replace(/\.md$/, "");
+    const canonicalUrl = pageUrl(pageData.relativePath);
+    const isZh = pageData.relativePath.startsWith("zh/");
+    const enPath = isZh ? pageData.relativePath.slice(3) : pageData.relativePath;
+    const zhPath = isZh ? pageData.relativePath : `zh/${pageData.relativePath}`;
+    const hasLocalePair
+      = existsSync(resolve(docsRoot, "en", enPath))
+        && existsSync(resolve(docsRoot, zhPath));
 
-    const site = resolveSiteDataByRoute(
-      siteConfig.site,
-      pageData.relativePath,
-    );
+    const alternates: HeadConfig[] = hasLocalePair
+      ? [
+          ["link", { rel: "alternate", hreflang: "en", href: pageUrl(enPath) }],
+          ["link", { rel: "alternate", hreflang: "zh-Hans", href: pageUrl(zhPath) }],
+          ["link", { rel: "alternate", hreflang: "x-default", href: pageUrl(enPath) }],
+          ["meta", { property: "og:locale:alternate", content: isZh ? "en_US" : "zh_CN" }],
+        ]
+      : [];
 
     return [
       ["meta", { name: "title", content: title }],
       ["meta", { name: "description", content: description }],
       ["meta", { property: "og:title", content: title }],
       ["meta", { property: "og:description", content: description }],
-      ["meta", { property: "og:locale", content: site.lang }],
+      ["meta", { property: "og:locale", content: isZh ? "zh_CN" : "en_US" }],
       ["meta", { name: "twitter:title", content: title }],
       ["meta", { name: "twitter:description", content: description }],
       ["link", { rel: "canonical", href: canonicalUrl }],
       ["meta", { property: "og:url", content: canonicalUrl }],
       ["meta", { name: "twitter:url", content: canonicalUrl }],
+      ...alternates,
     ];
   },
 
