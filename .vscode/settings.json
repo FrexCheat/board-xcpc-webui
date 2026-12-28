@@ -5,6 +5,8 @@
   "files.insertFinalNewline": true,
   "files.trimFinalNewlines": true,
 
+  "js/ts.experimental.useTsgo": false,
+
   "[shellscript]": {
     "editor.defaultFormatter": "mkhl.shfmt",
     "editor.formatOnSave": true
